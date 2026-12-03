@@ -56,25 +56,24 @@
     line-height: 1.45;
     min-height: 100vh;
   }
-  /* iPad / large portrait: max size that fits, same aspect as iPhone, no crop */
-  @media (min-width: 500px) and (orientation: portrait) {
-    html, body {
-      width: 100%;
-      height: 100%;
+  /* Phone frame on larger screens: always 393x852 proportions, scaled to fit */
+  @media (min-width: 500px) {
+    html {
+      background: #0d0b09;
       overflow: hidden;
-      margin: 0;
-      padding: 0;
     }
     body {
       width: 393px;
       height: 852px;
       transform: scale(min(calc(100vw / 393px), calc(100dvh / 852px)));
       transform-origin: center center;
-      position: absolute;
+      position: fixed;
       left: 50%;
       top: 50%;
       margin-left: -196.5px;
       margin-top: -426px;
+      overflow: hidden;
+      box-shadow: 0 0 0 100vw #0d0b09;
     }
   }
   body::before {
