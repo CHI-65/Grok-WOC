@@ -1,4 +1,4 @@
-const CACHE = "woc-scaffolding-v123";
+const CACHE = "woc-scaffolding-v124";
 const FILES = [
   "./",
   "./index.html",
@@ -42,4 +42,10 @@ self.addEventListener("fetch", (event) => {
       return freshFirst ? fetched : (cached || fetched);
     })
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });

@@ -56,15 +56,14 @@
     line-height: 1.45;
     min-height: 100vh;
   }
-  /* iPad / large screens: always show the exact iPhone proportions, scaled to fit, letterboxed if needed */
-  @media (min-width: 500px) {
+  /* iPad / large portrait: max size that fits, same aspect as iPhone, no crop */
+  @media (min-width: 500px) and (orientation: portrait) {
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
       margin: 0;
       padding: 0;
-      background: #16130f;
     }
     body {
       width: 393px;
@@ -667,28 +666,46 @@ document.getElementById("bannerHandle").onclick = () => {
   document.documentElement.setAttribute("data-banner", cur === "hide" ? "" : "hide");
 };
 
-fetch("version.json").then(r => r.json()).then(v => {
+fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(v => {
   const verEl = document.getElementById("ver");
   if (verEl) verEl.textContent = v.version;
   const vl = document.getElementById("verLabel");
   if (vl) vl.textContent = "You are on version " + v.version;
   const seen = localStorage.getItem("wocSeenVersion");
   const topUpdate = document.getElementById("topUpdate");
-  if (topUpdate && seen && seen !== v.version) {
+  const showBanner = () => {
+    if (!topUpdate) return;
     topUpdate.classList.remove("hidden");
     const loadNew = () => {
       localStorage.setItem("wocSeenVersion", v.version);
       topUpdate.classList.add("hidden");
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.getRegistration().then(reg => {
+          if (reg && reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+        });
+      }
       location.reload();
     };
     topUpdate.onclick = loadNew;
     topUpdate.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") loadNew(); };
-  }
+  };
+  if (topUpdate && seen && seen !== v.version) showBanner();
   if (!seen) localStorage.setItem("wocSeenVersion", v.version);
+  window.__wocShowUpdate = showBanner;
 }).catch(() => {});
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.register("sw.js").then(reg => {
+      if (reg.waiting) { if (window.__wocShowUpdate) window.__wocShowUpdate(); }
+      reg.addEventListener("updatefound", () => {
+        const nw = reg.installing;
+        if (nw) nw.addEventListener("statechange", () => {
+          if (nw.state === "installed" && navigator.serviceWorker.controller) {
+            if (window.__wocShowUpdate) window.__wocShowUpdate();
+          }
+        });
+      });
+    }).catch(() => {});
   });
 }
 render();
