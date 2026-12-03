@@ -57,12 +57,17 @@
     min-height: 100vh;
   }
   /* Phone frame on larger screens: always 393x852 proportions, scaled to fit */
+  .phone-frame { width: 100%; height: 100%; }
   @media (min-width: 500px) {
-    html {
+    html, body {
       background: #0d0b09;
       overflow: hidden;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
     }
-    body {
+    .phone-frame {
       width: 393px;
       height: 852px;
       transform: scale(min(calc(100vw / 393px), calc(100dvh / 852px)));
@@ -73,7 +78,7 @@
       margin-left: -196.5px;
       margin-top: -426px;
       overflow: hidden;
-      box-shadow: 0 0 0 100vw #0d0b09;
+      background: var(--bg);
     }
   }
   body::before {
@@ -471,6 +476,7 @@
 </style>
 </head>
 <body>
+<div class="phone-frame">
 <div id="topUpdate" class="top-update hidden" role="button" tabindex="0">New version available — tap to load</div>
 <div class="ver-banner" role="status"><button type="button" class="banner-handle" id="bannerHandle" aria-label="Show version bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="verLabel">You are on version 3.10</span><button type="button" id="verUpdate" class="ver-update hidden">New version available</button><a href="timelog.html">Time log</a></div>
 <div class="wrap">
@@ -759,6 +765,7 @@ function drawMap() {
 }
 
 </script>
+</div>
 </body>
 </html>
 
