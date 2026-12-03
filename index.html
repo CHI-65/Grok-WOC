@@ -79,8 +79,10 @@
       margin-top: -426px;
       overflow: hidden;
       background: var(--bg);
+      z-index: 1;
     }
   }
+  @media (min-width: 500px) { body::before { display: none; } }
   body::before {
     content: "";
     position: fixed;
@@ -90,8 +92,10 @@
     pointer-events: none;
     z-index: 0;
   }
-  html[data-bg="scatter"] body::before { opacity: 0; }
-  html[data-bg="fill"] body::before {
+  html[data-bg="scatter"] @media (min-width: 500px) { body::before { display: none; } }
+  body::before { opacity: 0; }
+  html[data-bg="fill"] @media (min-width: 500px) { body::before { display: none; } }
+  body::before {
     background-size: 340%;
     opacity: 0.2;
   }
@@ -109,9 +113,11 @@
   #scatter img { position: absolute; opacity: 0.2; touch-action: none; }
   #bgLayer { position: fixed; left: 50%; top: 42%; width: 88vmin; transform: translate(-50%, -50%); opacity: 0.2; pointer-events: none; z-index: 0; display: none; touch-action: none; }
   html[data-bg="mark"] #bgLayer, html[data-bg="fill"] #bgLayer { display: block; }
-  html[data-bg="mark"] body::before, html[data-bg="fill"] body::before { opacity: 0; }
+  html[data-bg="mark"] body::before, html[data-bg="fill"] @media (min-width: 500px) { body::before { display: none; } }
+  body::before { opacity: 0; }
   html[data-page="recognition"] #bgLayer,
-  html[data-page="recognition"] body::before { display: none !important; opacity: 0 !important; }
+  html[data-page="recognition"] @media (min-width: 500px) { body::before { display: none; } }
+  body::before { display: none !important; opacity: 0 !important; }
   html[data-page="recognition"] { background: var(--bg); }
   html[data-adjust="1"] #scatter { pointer-events: auto; }
   html[data-adjust="1"] #bgLayer { pointer-events: none; }
@@ -330,7 +336,8 @@
     z-index: 0;
   }
   html[data-page="illum"] #bgLayer,
-  html[data-page="illum"] body::before { display: none !important; opacity: 0 !important; }
+  html[data-page="illum"] @media (min-width: 500px) { body::before { display: none; } }
+  body::before { display: none !important; opacity: 0 !important; }
   .illum-stage > *:not(.illum-wheel) { position: relative; z-index: 1; }
   .rec-card > *:not(.card-wheels) {
     position: relative;
