@@ -480,6 +480,12 @@
   }
   .top-update.hidden { display: none; }
 
+
+  .float-stage { position: relative; width: 100%; height: 48vh; min-height: 260px; overflow: hidden; }
+  .float-wheel { position: absolute; width: 68px; height: 68px; cursor: pointer; }
+  .float-wheel img { width: 100%; height: 100%; object-fit: contain; animation: floatSpin 7s linear infinite; }
+  @keyframes floatSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
 </style>
 </head>
 <body>
@@ -639,6 +645,27 @@ function render() {
       g.appendChild(b);
     });
     const doorOff = document.getElementById("doorOff"); if (doorOff) doorOff.onclick = () => { state.door = "off"; state.design = 3; go(3); };
+  }
+  if (s.n === 3) {
+    const grid = document.getElementById("drawGrid");
+    if (grid) {
+      for (let i = 0; i < 8; i++) {
+        const w = document.createElement("div");
+        w.className = "float-wheel";
+        w.style.left = (6 + Math.random() * 72) + "%";
+        w.style.top = (8 + Math.random() * 62) + "%";
+        const img = document.createElement("img");
+        img.src = "images/wheel-mark.png";
+        img.alt = "";
+        img.style.animationDelay = (-Math.random() * 7) + "s";
+        w.appendChild(img);
+        w.onclick = () => {
+          const pick = STATIONS[Math.floor(Math.random() * STATIONS.length)];
+          chooseStation(pick.id, pick.adjective, "off");
+        };
+        grid.appendChild(w);
+      }
+    }
   }
   if (s.n === 1) {
     document.getElementById("doorFeel").onclick = () => { state.door = "know"; go(2); };
