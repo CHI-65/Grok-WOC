@@ -470,7 +470,7 @@
 
 
   .top-update {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 400;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 500;
     background: #ffd36a; color: #1c1612;
     font: 700 22px/1.2 Georgia, "Iowan Old Style", Palatino, serif;
     text-align: center; padding: 14px 16px;
@@ -758,33 +758,74 @@ document.getElementById("bannerHandle").onclick = () => {
   document.documentElement.setAttribute("data-banner", cur === "hide" ? "" : "hide");
 };
 
-fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(v => {
-  const verEl = document.getElementById("ver");
-  if (verEl) verEl.textContent = v.version;
-  const vl = document.getElementById("verLabel");
-  if (vl) vl.textContent = "You are on version " + v.version;
-  const seen = localStorage.getItem("wocSeenVersion");
+(function() {
   const topUpdate = document.getElementById("topUpdate");
-  const showBanner = () => {
+  let booted = null;
+  let remote = null;
+  function applyLabel(version) {
+    const verEl = document.getElementById("ver");
+    if (verEl) verEl.textContent = version;
+    const vl = document.getElementById("verLabel");
+    if (vl) vl.textContent = "You are on version " + version;
+  }
+  function loadNew() {
+    const next = remote || booted;
+    if (next) localStorage.setItem("wocSeenVersion", next);
+    if (topUpdate) topUpdate.classList.add("hidden");
+    const go = function() {
+      const url = new URL(location.href);
+      url.searchParams.set("v", String(next || Date.now()));
+      location.replace(url.href);
+    };
+    const wipe = function() {
+      if (window.caches && caches.keys) {
+        caches.keys().then(function(keys) {
+          return Promise.all(keys.map(function(k) { return caches.delete(k); }));
+        }).then(go, go);
+      } else go();
+    };
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+      navigator.serviceWorker.getRegistration().then(function(reg) {
+        if (reg) {
+          if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+          reg.update().catch(function() {});
+        }
+        wipe();
+      }).catch(wipe);
+    } else wipe();
+  }
+  function showBanner() {
     if (!topUpdate) return;
     topUpdate.classList.remove("hidden");
-    const loadNew = () => {
-      localStorage.setItem("wocSeenVersion", v.version);
-      topUpdate.classList.add("hidden");
-      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-        navigator.serviceWorker.getRegistration().then(reg => {
-          if (reg && reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
-        });
-      }
-      location.reload();
-    };
     topUpdate.onclick = loadNew;
-    topUpdate.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") loadNew(); };
-  };
-  if (topUpdate && seen && seen !== v.version) showBanner();
-  if (!seen) localStorage.setItem("wocSeenVersion", v.version);
+    topUpdate.onkeydown = function(e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); loadNew(); }
+    };
+  }
   window.__wocShowUpdate = showBanner;
-}).catch(() => {});
+  function check() {
+    fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r) { return r.json(); }).then(function(v) {
+      if (!v || !v.version) return;
+      remote = v.version;
+      if (!booted) {
+        booted = v.version;
+        applyLabel(v.version);
+        const seen = localStorage.getItem("wocSeenVersion");
+        if (seen && seen !== v.version) showBanner();
+        if (!seen) localStorage.setItem("wocSeenVersion", v.version);
+        return;
+      }
+      if (v.version !== booted) showBanner();
+    }).catch(function() {});
+  }
+  check();
+  setInterval(check, 5000);
+  document.addEventListener("visibilitychange", function() {
+    if (document.visibilityState === "visible") check();
+  });
+  window.addEventListener("focus", check);
+  window.addEventListener("pageshow", check);
+})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").then(reg => {
