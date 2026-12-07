@@ -535,8 +535,8 @@
   <div class="intro-plate"></div>
   <canvas id="katherineCanvas" aria-hidden="true"></canvas>
   <video id="katherineVideo" playsinline webkit-playsinline preload="auto">
-    <source src="images/katherine-intro-h264.mp4" type="video/mp4">
-    <source src="images/katherine-intro.mp4" type="video/mp4">
+    <source src="images/katherine-intro-h264.mp4?v=342" type="video/mp4">
+    <source src="images/katherine-intro.mp4?v=342" type="video/mp4">
   </video>
 </div>
 
@@ -1002,16 +1002,8 @@ function drawMap() {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.bindTexture(gl.TEXTURE_2D, tex);
     if (!held) {
-      const key = readKey();
-      const lum = (key[0] + key[1] + key[2]) / 3;
-      // The file fades itself to black just after she speaks. Keep the last
-      // bright frame instead of letting that baked fade show through.
-      if (goodKey && video.currentTime > 0.6 && lum < 0.74) {
-        held = true;
-      } else {
-        goodKey = key;
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
-      }
+      goodKey = readKey();
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
     }
     if (goodKey) gl.uniform3fv(keyLoc, goodKey);
     gl.uniform1f(fadeLoc, fadeAmt);
@@ -1019,13 +1011,14 @@ function drawMap() {
   }
 
   function loop() {
-    draw();
-    // Hold the still through the last of her line, then fade it.
-    // Speech is done just after 5.2s; the picture has already been frozen.
-    if (held && video.currentTime >= 5.25 && !intro.classList.contains("fade-out")) {
+    // Her line ends just after 5.2s. This clip stays bright after that,
+    // so freeze the frame and fade the still through the quiet.
+    if (!held && video.currentTime >= 5.4 && !intro.classList.contains("fade-out")) {
+      draw();
       finishIntro();
       return;
     }
+    draw();
     if (!video.paused && !video.ended) raf = requestAnimationFrame(loop);
   }
 

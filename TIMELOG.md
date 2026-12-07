@@ -44,7 +44,12 @@ Time-log update commits are not work. They do not start or extend a session.
 - Version 3.41
 - Counted: 30 min
 
-## Running total
-15 hours 5 minutes.
+### 2026-12-07 (12:02–12:06 PM MST)
+- New Katherine intro clip. It stays bright after her line, so the still fades in that quiet instead of fighting a fade in the video
+- Version 3.42
+- Counted: 4 min
 
-Zoom call 60 min, version 1.5 10 min, 743 min through Version 3.21, plus 20 min on 2026-12-07 frame rework, plus 42 min on Katherine intro (3.31), plus 30 min on the isolated intro, banner, and opening fade (3.36–3.41).
+## Running total
+15 hours 9 minutes.
+
+Zoom call 60 min, version 1.5 10 min, 743 min through Version 3.21, plus 20 min on 2026-12-07 frame rework, plus 42 min on Katherine intro (3.31), plus 30 min on the isolated intro, banner, and opening fade (3.36–3.41), plus 4 min on the new intro clip (3.42).

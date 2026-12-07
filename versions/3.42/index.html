@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en" data-banner="hide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#8a3d2a">
+<meta name="description" content="Wheel of Creativity scaffolding. Illumination journey and full-course review.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wheel">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Wheel of Creativity — Scaffolding</title>
+<style>
+  :root {
+    --bg: #f6f1e8;
+    --ink: #1c1612;
+    --muted: #4a4038;
+    --card: #fffaf3;
+    --line: #2a211b;
+    --accent: #8a3d2a;
+    --accent-ink: #fff8f4;
+    --focus: #0b5cab;
+    --placeholder: #6b4e1e;
+    --pay: #5c2a4a;
+    --ok: #1e5c3a;
+    --shadow: 0 1px 0 rgba(28,22,18,0.06);
+    color-scheme: light;
+  }
+  html[data-theme="dark"] {
+    --bg: #16130f;
+    --ink: #f6efe6;
+    --muted: #d4c7b8;
+    --card: #241e18;
+    --line: #f0e6da;
+    --accent: #e07a62;
+    --accent-ink: #1c1210;
+    --focus: #ffd36a;
+    --placeholder: #e6c27a;
+    --pay: #f0b4d4;
+    --ok: #8fd9ae;
+    --shadow: none;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body {
+    user-select: none; -webkit-user-select: none;
+    text-align: center;
+    font-family: Georgia, "Iowan Old Style", Palatino, serif;
+    background-color: var(--bg);
+    background-image: none;
+    color: var(--ink);
+    font-size: 20px;
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+  /* Phone frame on larger screens: always 393x852 proportions, scaled to fit, centered via flex */
+  .phone-frame { width: 100%; height: 100%; position: relative; }
+  @media (min-width: 500px) {
+    html, body {
+      background: #0d0b09;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .phone-frame {
+      width: 393px;
+      height: 852px;
+      transform: scale(min(calc(100vw / 393), calc(100dvh / 852)));
+      transform-origin: center center;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg);
+      z-index: 1;
+      flex-shrink: 0;
+    }
+  }
+  @media (min-width: 500px) { body::before { display: none; } }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: url("images/wheel-mark.png") center / contain no-repeat;
+    opacity: 0.2;
+    pointer-events: none;
+    z-index: 0;
+  }
+  html[data-bg="scatter"] @media (min-width: 500px) { body::before { display: none; } }
+  body::before { opacity: 0; }
+  html[data-bg="fill"] @media (min-width: 500px) { body::before { display: none; } }
+  body::before {
+    background-size: 340%;
+    opacity: 0.2;
+  }
+  #scatter, #stationWheels {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; display: none;
+  }
+  html[data-bg="scatter"] #scatter { display: block; }
+  html[data-page="station"] #stationWheels { display: block; }
+  html[data-page="station"] #bgLayer, html[data-page="station"] #wmGrab { display: none !important; }
+  #stationWheels img { position: absolute; opacity: 0.2; touch-action: none; }
+  html[data-adjust="1"][data-page="station"] #stationWheels { pointer-events: none; z-index: 8; }
+  html[data-adjust="1"][data-page="station"] #stationWheels img { pointer-events: auto; }
+  html[data-adjust="1"][data-page="station"] footer.tools { pointer-events: none; }
+  html[data-adjust="1"][data-page="station"] #stationWheels img.sel { outline: 2px solid #e2b000; }
+  #scatter img { position: absolute; opacity: 0.2; touch-action: none; }
+  #bgLayer { position: fixed; left: 50%; top: 42%; width: 88vmin; transform: translate(-50%, -50%); opacity: 0.2; pointer-events: none; z-index: 0; display: none; touch-action: none; }
+  html[data-bg="mark"] #bgLayer, html[data-bg="fill"] #bgLayer { display: block; }
+  html[data-bg="mark"] body::before, html[data-bg="fill"] @media (min-width: 500px) { body::before { display: none; } }
+  body::before { opacity: 0; }
+  html[data-page="recognition"] #bgLayer,
+  html[data-page="recognition"] @media (min-width: 500px) { body::before { display: none; } }
+  body::before { display: none !important; opacity: 0 !important; }
+  html[data-page="recognition"] { background: var(--bg); }
+  html[data-adjust="1"] #scatter { pointer-events: auto; }
+  html[data-adjust="1"] #bgLayer { pointer-events: none; }
+  #wmGrab { display: none; position: fixed; z-index: 3; touch-action: none; background: transparent; }
+  html[data-adjust="1"] #wmGrab { display: block; }
+  html[data-adjust="1"] .wrap h1, html[data-adjust="1"] .wrap p, html[data-adjust="1"] .wrap button, html[data-adjust="1"] .wrap .cardish, html[data-adjust="1"] footer.tools button, html[data-adjust="1"] footer.tools summary { pointer-events: none; }
+  .grab-right { display: none; }
+  html[data-adjust="1"] .grab-right { display: block; position: absolute; pointer-events: auto; touch-action: none; }
+  html[data-adjust="1"] #scatter img.sel, html[data-adjust="1"] #bgLayer.sel { outline: 2px solid #e2b000; }
+  .adjust-controls { display: none; align-items: center; gap: 8px; }
+  #layoutMenu { position: fixed; right: 12px; bottom: 64px; z-index: 70; background: #fffaf3; color: #1c1612; border-radius: 10px; padding: 8px; min-width: 200px; }
+  #layoutMenu button { display: block; width: 100%; text-align: left; min-height: 40px; background: transparent; color: #1c1612; }
+  html[data-adjust="1"] .adjust-controls { display: flex; }
+  .adjust-controls button, .adjust-controls label { min-height: 36px; }
+  #pencilBtn { min-height: 0; width: 36px; height: 36px; padding: 4px; border: 0; background: transparent; }
+  .design-bar button { min-height: 40px; padding: 8px 12px; }
+  .design-bar input { width: 110px; }
+  html[data-hide="1"] header.app, html[data-hide="1"] #journey, html[data-hide="1"] main, html[data-hide="1"] footer.tools { visibility: hidden; }
+  .wrap, .ver-banner, .map-page { position: relative; z-index: 1; }
+  button, input, select {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    min-height: 56px;
+    padding: 12px 16px;
+    border: 3px solid transparent;
+    border-radius: 12px;
+    background:
+      linear-gradient(rgba(255,250,243,0.5), rgba(255,250,243,0.5)) padding-box,
+      conic-gradient(from 30deg, #e2b000, #d4145a, #2b6fd6, #2f9e38, #e2b000) border-box;
+    cursor: pointer;
+    text-align: center;
+  }
+  html[data-theme="dark"] button {
+    background:
+      linear-gradient(rgba(36,30,24,0.48), rgba(36,30,24,0.48)) padding-box,
+      conic-gradient(from 30deg, #e2b000, #d4145a, #2b6fd6, #2f9e38, #e2b000) border-box;
+  }
+  button.door { min-height: 40px; }
+  button.icon-btn {
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  button.icon-btn { min-height: 0; padding: 4px; width: 48px; height: 48px; }
+  button.icon-btn svg { width: 32px; height: 32px; display: block; }
+  .settings {
+    position: absolute; right: 12px; top: 64px; z-index: 6;
+    background: rgba(255,250,243,0.96); border: 1px solid var(--line);
+    border-radius: 10px; padding: 6px; min-width: 220px;
+    box-shadow: var(--shadow);
+  }
+  .settings .menu-item {
+    display: block; width: 100%; min-height: 44px; text-align: left;
+    border: 0; border-radius: 8px; background: transparent; padding: 10px 12px;
+  }
+  .settings .menu-item.on { font-weight: 700; }
+  .menu-label { margin: 8px 12px 2px; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  html[data-theme="dark"] .settings { background: rgba(36,30,24,0.92); }
+  html[data-theme="dark"] button.door, html[data-theme="dark"] button.icon-btn { background: transparent; }
+  button:hover { outline: 3px solid var(--focus); }
+  button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px 16px 40px; }
+    header.app {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 12px;
+  }
+  .brand {
+    font-size: 16px; letter-spacing: 0.02em; text-transform: uppercase; margin: 0;
+    text-align: center; white-space: nowrap;
+  }
+  .head-tools { display: flex; justify-content: center; gap: 18px; }
+  .version { margin: 0; font-size: 22px; font-weight: 700; }
+  a.loglink {
+    display: inline-flex; align-items: center; min-height: 56px; padding: 12px 16px;
+    border: 2px solid var(--line); background: var(--card); border-radius: 12px;
+    color: var(--ink); text-decoration: none; font-weight: 700;
+  }
+  a.doorlink { font-size: 22px; }
+  .update-banner {
+    border: 3px solid var(--ok);
+    background: var(--card);
+    border-radius: 12px;
+    padding: 12px;
+    margin: 0 0 12px;
+  }
+  .update-banner p { font-size: 22px; font-weight: 700; margin: 0 0 8px; }
+
+  .screen-label {
+    font-size: 22px; font-weight: 700; margin: 8px 0 4px;
+  }
+  .journey {
+    display: inline-block; font-size: 16px; letter-spacing: 0.06em;
+    text-transform: uppercase; padding: 8px 14px; border-radius: 999px;
+    border: 3px solid transparent;
+    background:
+      linear-gradient(rgba(255,250,243,0.5), rgba(255,250,243,0.5)) padding-box,
+      conic-gradient(from 30deg, #e2b000, #d4145a, #2b6fd6, #2f9e38, #e2b000) border-box;
+  }
+  html[data-theme="dark"] .journey {
+    background:
+      linear-gradient(rgba(36,30,24,0.48), rgba(36,30,24,0.48)) padding-box,
+      conic-gradient(from 30deg, #e2b000, #d4145a, #2b6fd6, #2f9e38, #e2b000) border-box;
+  }
+  .journey.paid { border-color: var(--pay); color: var(--pay); }
+  h1 { font-size: 34px; line-height: 1.15; margin: 8px 0 12px; }
+  h2 { font-size: 26px; margin: 0 0 8px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+  footer.tools .row { justify-content: space-between; gap: 22%; flex-wrap: nowrap; }
+  footer.tools .row button { flex: 1 1 0; min-width: 0; }
+  #toIllum { background: transparent; border-color: transparent; display: block; margin: 8px auto; }
+  .primary {
+    background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+    font-weight: 700;
+  }
+  .grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  #doorWords, #wordGrid {
+    grid-template-columns: 1fr 1fr;
+    padding-right: 2px;
+  }
+  #wordGrid { gap: 6px; }
+  #wordGrid .door { min-height: 40px; font-size: 20px; padding: 4px 6px; }
+  html[data-page="station"] .wrap { height: 100dvh; display: flex; flex-direction: column; box-sizing: border-box; padding-bottom: 168px; }
+  html[data-page="recognition"] .wrap { height: 100dvh; display: flex; flex-direction: column; box-sizing: border-box; padding-bottom: 118px; }
+  html[data-page="station"] main,
+  html[data-page="recognition"] main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .locked-title { flex: none; background: var(--bg); margin: 0 0 8px; padding: 4px 0; }
+  #cardScroll {
+    flex: 1; min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding: 4px 16px 12px;
+  }
+  .rec-card {
+    max-width: 92%;
+    margin: 8px auto;
+    border-width: 12px;
+    border-style: solid;
+    box-sizing: border-box;
+    position: relative;
+    overflow: visible;
+    flex: none;
+    height: auto;
+    background: #fff;
+    color: #1c1612;
+  }
+  .card-wheels {
+    position: absolute;
+    inset: 12px;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .card-wheels img {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 100%;
+    max-width: none;
+    transform: translate(-50%, -50%);
+    opacity: 0.11;
+    pointer-events: none;
+  }
+  .cta-follow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 0.6em;
+    padding: 8px 0 12px;
+    flex: none;
+  }
+  html[data-page="illum"] .cta-follow { margin-top: 0; }
+  #recCard {
+    transform-origin: center center;
+    touch-action: pan-y;
+  }
+  html[data-page="illum"] .wrap { height: 100dvh; display: flex; flex-direction: column; box-sizing: border-box; padding-bottom: 88px; overflow: hidden; }
+  html[data-page="illum"] main { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .illum-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    touch-action: none;
+    padding: 4px 16px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .illum-stage {
+    position: relative;
+    max-width: 40em;
+    margin: 0 auto;
+    padding: 0 8px;
+  }
+  html[data-page="illum"] .illum-stage h1 { margin: 0 0 10px; }
+  html[data-page="illum"] .illum-stage p { margin: 0; }
+  .illum-wheel {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: min(100%, 40em);
+    max-width: 88vmin;
+    transform: translate(-50%, -50%);
+    opacity: 0.11;
+    pointer-events: none;
+    z-index: 0;
+  }
+  html[data-page="illum"] #bgLayer,
+  html[data-page="illum"] @media (min-width: 500px) { body::before { display: none; } }
+  body::before { display: none !important; opacity: 0 !important; }
+  .illum-stage > *:not(.illum-wheel) { position: relative; z-index: 1; }
+  .rec-card > *:not(.card-wheels) {
+    position: relative;
+    z-index: 1;
+  }
+  #cardScroll .row { margin-top: 22px; }
+  #doorWords .door { min-height: 72px; font-size: 18px; }
+  .door { min-height: 96px; font-size: 22px; font-weight: 700; }
+  .tag {
+    display: inline-block; font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase;
+    border: 2px dashed var(--placeholder); color: var(--placeholder);
+    padding: 2px 6px; border-radius: 6px; margin-bottom: 6px;
+  }
+  .ph {
+    border: 2px dashed var(--placeholder); border-radius: 12px;
+    padding: 12px; margin: 8px 0; background: transparent;
+  }
+  .cardish, .ph, .paywall, .update-banner, details { text-align: center; }
+  details summary { text-align: center; }
+    background: rgba(255,250,243,0.58);
+  }
+  html[data-theme="dark"] .cardish, html[data-theme="dark"] .ph, html[data-theme="dark"] .paywall, html[data-theme="dark"] .update-banner {
+    background: rgba(36,30,24,0.5);
+  }
+  .cardish {
+    border: 2px solid var(--line); border-radius: 14px;
+    padding: 12px; box-shadow: none;
+  }
+  .cardish ul { text-align: left; margin: 8px auto; padding-left: 1.2em; max-width: 28em; }
+  .cardish li { text-align: left; margin: 4px 0; }
+  label { display: block; font-weight: 700; margin: 8px 0 6px; }
+  input[type="email"] {
+    width: 100%; min-height: 56px; padding: 10px 12px;
+    border: 2px solid var(--line); border-radius: 12px; background: rgba(255,250,243,0.55);
+  }
+  .paywall {
+    margin: 18px 0; padding: 14px; border: 3px solid var(--pay); border-radius: 14px;
+    background: var(--card);
+  }
+  .paywall strong { color: var(--pay); }
+  details { margin: 10px 0 16px; }
+  summary {
+    min-height: 56px; display: flex; align-items: center;
+    cursor: pointer; font-weight: 700;
+  }
+  .index { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .wheel {
+    position: relative; width: min(100%, 520px); aspect-ratio: 1;
+    margin: 12px auto 20px;
+  }
+  .wheel-center {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 42%; text-align: center; font-size: 18px; font-weight: 700;
+  }
+  .station-btn {
+    position: absolute; width: 108px; min-height: 56px; font-size: 15px;
+    transform: translate(-50%, -50%); padding: 6px 8px; text-align: center;
+  }
+  .station-btn.here { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .notice {
+    border: 3px solid var(--ok); padding: 12px; border-radius: 12px; font-weight: 700;
+  }
+  footer.tools { position: fixed; left: 0; right: 0; bottom: 72px; margin: 0; padding: 0 16px; text-align: center; z-index: 4; }
+  footer.tools .row button { min-height: 32px; padding: 4px 8px; font-size: 14px; }
+  .wish-line { text-align: center; margin: 10px 0 4px; }
+  .help-btn { min-height: 32px; padding: 4px 8px; font-size: 14px; }
+  #mapIllum, .tap-text, #doorOff, #toDeep {
+    display: inline-block; min-height: 44px; padding: 10px 16px; border-radius: 12px;
+    border: 3px solid transparent;
+    background:
+      linear-gradient(rgba(255,250,243,0.5), rgba(255,250,243,0.5)) padding-box,
+      conic-gradient(from 30deg, #e2b000, #d4145a, #2b6fd6, #2f9e38, #e2b000) border-box;
+    cursor: pointer; font-weight: 700;
+  }
+  html[data-theme="dark"] #mapIllum, html[data-theme="dark"] .tap-text, html[data-theme="dark"] #doorOff, html[data-theme="dark"] #toDeep {
+    background:
+      linear-gradient(rgba(36,30,24,0.48), rgba(36,30,24,0.48)) padding-box,
+      conic-gradient(from 30deg, #e2b000, #d4145a, #2b6fd6, #2f9e38, #e2b000) border-box;
+  }
+  .map-action, .cta-gap {
+    display: flex; justify-content: center; margin: 12px 0;
+  }
+  .ver-banner {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 300;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    min-height: 84px; padding: 22px 20px 16px;
+    background: #1c1612; color: #fff8f4;
+    font: 700 26px/1.2 Georgia, "Iowan Old Style", Palatino, serif;
+    box-shadow: 0 -6px 18px rgba(0,0,0,0.28);
+    transition: transform 0.2s ease;
+    touch-action: none;
+  }
+  .banner-handle {
+    position: absolute; top: 2px; left: 50%; transform: translateX(-50%);
+    width: 72px; height: 28px; border-radius: 14px; background: #ffd36a; color: #1c1612;
+    display: flex; align-items: center; justify-content: center; padding: 0;
+    min-height: 0; z-index: 2;
+  }
+  .banner-handle svg { width: 18px; height: 18px; display: block; }
+  html[data-banner="hide"] .ver-banner { transform: translateY(calc(100% - 36px)); }
+  html[data-banner="hide"] footer.tools { bottom: 48px; }
+  html[data-banner="hide"] .banner-handle svg { transform: rotate(180deg); }
+  .banner-handle { pointer-events: auto; }
+  .ver-banner a, .ver-banner button { color: #ffd36a; font-weight: 700; font-size: 22px; background: transparent; border: 0; padding: 0; min-height: 0; text-align: center; }
+  .ver-update.hidden { display: none; }
+  .ver-update { display: block; width: 100%; margin-top: 6px; color: #1c1612; background: #ffd36a; border-radius: 10px; padding: 10px 12px; text-align: center; animation: verFlash 1s linear infinite; }
+  @keyframes verFlash { 50% { opacity: 0.35; } }
+  .ver-banner { flex-wrap: wrap; }
+  body { padding-bottom: 150px; }
+  /* Entry screen: push CTAs below the wheel watermark */
+  html[data-page="entry"] .cta-gap { margin-top: 4vh; }
+  html[data-page="entry"] .muted { margin-top: 0.6em; }
+  .entry-wheel-space { height: 22vh; }
+  html[data-page="entry"] #bgLayer { top: 34%; width: 56vmin; }
+
+  .map-page {
+    position: fixed; inset: 0; z-index: 200; background: var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding-top: 48px; box-sizing: border-box;
+  }
+  .map-stage { position: relative; width: 100%; max-width: 100%; flex: 1 1 auto; max-height: calc(100% - 140px); margin-top: 8px; display: flex; align-items: center; justify-content: center; }
+  .map-stage img.map { width: auto; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .map-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map-stage path { fill: transparent; stroke: transparent; pointer-events: none; }
+  .map-back { position: absolute; top: 12px; left: 12px; z-index: 2; min-height: 40px; }
+  .map-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 12px; width: 100%; }
+  #mapIllum, #mapChoose { min-height: 32px; padding: 4px 8px; font-size: 14px; }
+  body.map-open .wrap { visibility: hidden; }
+
+
+  .top-update {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+    background: #ffd36a; color: #1c1612;
+    font: 700 22px/1.2 Georgia, "Iowan Old Style", Palatino, serif;
+    text-align: center; padding: 14px 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    animation: verFlash 1s linear infinite;
+    cursor: pointer;
+  }
+  .top-update.hidden { display: none; }
+
+
+  .float-stage { position: relative; width: 100%; height: 48vh; min-height: 260px; overflow: hidden; }
+  .float-wheel { position: absolute; width: 68px; height: 68px; cursor: pointer; animation: floatDrift 12s ease-in-out infinite; }
+  .float-wheel img { width: 100%; height: 100%; object-fit: contain; animation: floatSpin 7s linear infinite; }
+  @keyframes floatSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes floatDrift {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(18px, -22px); }
+    50% { transform: translate(-12px, 16px); }
+    75% { transform: translate(14px, 10px); }
+    100% { transform: translate(0, 0); }
+  }
+
+
+  /* Katherine intro overlay. The canvas must keep the clip's 2:3 frame.
+     A fixed height plus max-width was squashing her on a phone. */
+  #katherineIntro {
+    position: fixed; inset: 0; z-index: 200;
+    background: transparent;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  #katherineIntro.fade-out { pointer-events: none; }
+  #katherineIntro .intro-plate {
+    position: absolute; inset: 0;
+    background: var(--bg);
+  }
+  #katherineIntro video {
+    position: absolute; width: 4px; height: 4px; opacity: 0;
+    pointer-events: none; left: 0; bottom: 0;
+  }
+  #katherineIntro canvas {
+    position: relative; z-index: 1;
+    width: auto; height: auto;
+    max-width: 100%; max-height: 96%;
+    aspect-ratio: 2 / 3;
+    min-width: 0; min-height: 0;
+    flex: 0 1 auto;
+    background: transparent; display: block;
+    opacity: 1;
+  }
+  #katherineIntro .intro-tap {
+    position: absolute; z-index: 2; left: 50%; top: 46%;
+    transform: translate(-50%, -50%);
+    min-height: 56px; padding: 12px 18px;
+  }
+
+</style>
+</head>
+<body>
+<div class="phone-frame">
+
+<div id="katherineIntro">
+  <div class="intro-plate"></div>
+  <canvas id="katherineCanvas" aria-hidden="true"></canvas>
+  <video id="katherineVideo" playsinline webkit-playsinline preload="auto">
+    <source src="images/katherine-intro-h264.mp4?v=342" type="video/mp4">
+    <source src="images/katherine-intro.mp4?v=342" type="video/mp4">
+  </video>
+</div>
+
+<div id="topUpdate" class="top-update hidden" role="button" tabindex="0">New version available — tap to load</div>
+<div class="ver-banner" role="status"><button type="button" class="banner-handle" id="bannerHandle" aria-label="Show version bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="verLabel">You are on version 3.10</span><button type="button" id="verUpdate" class="ver-update hidden">New version available</button><a href="timelog.html">Time log</a></div>
+<div class="wrap">
+  <header class="app">
+    <p class="brand">The Wheel of Creativity</p>
+    <div class="head-tools">
+      <p class="version">v<span id="ver">…</span></p>
+      <button type="button" class="icon-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </header>
+  <div id="settings" class="settings" hidden>
+    <button type="button" class="menu-item" id="themeBtn">Theme</button>
+    <button type="button" class="menu-item" id="logLink">Time log</button>
+  </div>
+  <main id="main"></main>
+  <footer class="tools">
+    <div class="row">
+      <button type="button" id="backBtn">Back</button>
+      <button type="button" id="homeBtn">Home</button>
+    </div>
+  </footer>
+</div>
+<div id="scatter"></div>
+<img id="bgLayer" alt="" src="images/wheel-mark.png"><div id="wmGrab" aria-hidden="true"></div>
+<div id="stationWheels"></div>
+<script>
+const STATIONS = [
+  { id: 1, quarter: "Vision", name: "Hunger", adjective: "Uncertain", noun: "Uncertainty", challenge: "Uncertainty", feels: ["like this isn't it", "restless and dissatisfied - like something's wrong", "stagnant, bored with your own life"], phrase: "Something's Missing.", experience: "Restlessness", task: "Tell the truth", reward: "Awareness", direction: "Awareness" },
+  { id: 2, quarter: "Vision", name: "Appetite", adjective: "Vague", noun: "Vagueness", challenge: "Vagueness", feels: ["like the light just went on - you know what you're hungry for", "your desire just got specific", "a craving, something you can finally name"], phrase: "You're all I want.", experience: "Desire", task: "Pay attention", reward: "Direction", direction: "Direction" },
+  { id: 3, quarter: "Vision", name: "Anorexia", adjective: "Stuck", noun: "Inertia", challenge: "Inertia", feels: ["stuck at the bud, unable to bloom", "like something in you says \"don't you dare\"", "locked in a loop of want/refuse/want/refuse", "resisting the very thing you're attracted to"], phrase: "Don't you dare!", experience: "Paralysis", task: "Choose love", reward: "Torque", direction: "Torque" },
+  { id: 4, quarter: "Exploration", name: "Launch", adjective: "Burnt out", noun: "Burnout", challenge: "Burnout", feels: ["not yet, you're not ready \u2014 even though you want to be", "trying so hard but never breaking free", "worn out from just getting to the edge", "can't let go of the status quo"], phrase: "Into the wild!", experience: "Enthusiasm", task: "Leave home", reward: "Freedom", direction: "Freedom" },
+  { id: 5, quarter: "Exploration", name: "Isolation", adjective: "Distracted", noun: "Distraction", challenge: "Distraction", feels: ["like there's nothing out there", "completely alone and lost at sea", "like you made a huge mistake leaving what you knew", "there's no shore behind, no shore ahead"], phrase: "There's nothing out here", experience: "Despair", task: "Stay vigilant", reward: "Discovery", direction: "Discovery" },
+  { id: 6, quarter: "Exploration", name: "Crisis", adjective: "Overwhelmed", noun: "Overwhelm", challenge: "Overwhelm", feels: ["like everything's turning and you can't tell which way is up", "at the breaking point", "like the ground just shifted under you", "in the middle of a turning point you didn't choose"], phrase: "Catch me if you can!", experience: "Panic", task: "Focus", reward: "Capture", direction: "Capture" },
+  { id: 7, quarter: "Incubation", name: "Conception", adjective: "In Shock", noun: "Shock", challenge: "Shock", feels: ["you're in awe - like something brand new is calling you", "you're suddenly part of something bigger than you", "caught at the very beginning, still catching your breath", "struck by something you can't explain yet"], phrase: "Wade in the water.", experience: "Wonder", task: "Be receptive", reward: "Fertility", direction: "Fertility" },
+  { id: 8, quarter: "Incubation", name: "Gestation", adjective: "Doubtful", noun: "Doubt", challenge: "Doubt", feels: ["like you're just sitting and watching time pass", "you're waiting and trying to trust without any proof yet", "everything's dark and quiet - worried nothing's happening"], phrase: "Sitting on the dock of the bay.", experience: "Urgency", task: "Relax", reward: "Faith", direction: "Faith" },
+  { id: 9, quarter: "Incubation", name: "Breakthrough", adjective: "Perfectionistic", noun: "Perfectionism", challenge: "Perfectionism", feels: ["like something new has been born - is it good enough?", "not ready to share it", "on the edge of birth but not sure it's time", "can't push it, can't stop it either"], phrase: "Free at last!", experience: "Appreciation", task: "Be present", reward: "Confidence", direction: "Confidence" },
+  { id: 10, quarter: "Cultivation", name: "Nurturing", adjective: "Pressured", noun: "Pressure", challenge: "Pressure", feels: ["in love with your work", "responsible for keeping something fragile from breaking", "tempted to share something too soon - a need to push through too quickly - you have to make something with it"], phrase: "Someone to watch over you.", experience: "Tenderness", task: "Protect", reward: "Maturity", direction: "Maturity" },
+  { id: 11, quarter: "Cultivation", name: "Pruning", adjective: "Fatigued", noun: "Fatigue", challenge: "Fatigue", feels: ["like it's time to let go of what doesn't fit", "the need to cut things away, even the parts you love", "worn down by all the iterations", "it's still not quite right"], phrase: "Time to say goodbye.", experience: "Fatigue", task: "Discipline", reward: "Mastery", direction: "Mastery" },
+  { id: 12, quarter: "Cultivation", name: "Harvest", adjective: "Resistant", noun: "Resistance", challenge: "Resistance", feels: ["like you're finally bringing it home", "not ready to call it finished and celebrate", "the cutting's done, but you haven't celebrated yet - afraid to send it out into the world - reluctant to let it go"], phrase: "Homeward bound.", experience: "Satisfaction", task: "Release", reward: "Purpose", direction: "Purpose" }
+];
+
+const SCREENS = [
+  { n: 1, name: "Two-Door Entry", paid: false },
+  { n: 2, name: "Felt-Word Grid", paid: false },
+  { n: 3, name: "Discovery Draw", paid: false },
+  { n: 4, name: "Recognition", paid: false },
+  { n: 5, name: "Illumination", paid: false },
+  { n: 6, name: "Wheel Map", paid: false },
+  { n: 7, name: "Go Deeper Prompt", paid: false },
+  { n: 8, name: "Email Capture", paid: false },
+  { n: 9, name: "Unlock Offer", paid: true },
+  { n: 10, name: "Purchase / Checkout", paid: true },
+  { n: 11, name: "Welcome / Course Home", paid: true }
+];
+
+const state = {
+  screen: 1,
+  history: [],
+  door: null,
+  pick: null,
+  stationId: 1,
+  design: null,
+  spinning: false,
+  emailNote: "",
+  mapOpen: false,
+  mapLit: 0
+};
+
+const main = document.getElementById("main");
+
+function stationById(id) { return STATIONS.find(s => s.id === id); }
+function stationBorderColor(id) {
+  if (id <= 3) return "#e2b000";
+  if (id <= 6) return "#d4145a";
+  if (id <= 9) return "#2b6fd6";
+  return "#2f9e38";
+}
+function stationFillColor(id) {
+  if (id <= 3) return "rgba(226, 176, 0, 0.16)";
+  if (id <= 6) return "rgba(212, 20, 90, 0.12)";
+  if (id <= 9) return "rgba(43, 111, 214, 0.13)";
+  return "rgba(47, 158, 56, 0.13)";
+}
+
+function go(n, push) {
+  if (push !== false && state.screen !== n) state.history.push(state.screen);
+  state.screen = n;
+  render();
+  window.scrollTo(0, 0);
+  const h = document.querySelector("h1");
+  if (h) h.focus();
+}
+
+function back() {
+  if (state.mapOpen) { state.mapOpen = false; render(); return; }
+  // On the opening/entry screen, Back replays the intro video
+  if (state.screen === 1) {
+    if (window.replayKatherineIntro) window.replayKatherineIntro();
+    return;
+  }
+  if (!state.history.length) return;
+  state.screen = state.history.pop();
+  render();
+}
+
+function render() {
+  const s = SCREENS[state.screen - 1];
+  const st = stationById(state.stationId);
+  document.getElementById("backBtn").disabled = state.history.length === 0 && !state.mapOpen && state.screen !== 1;
+  let html = "";
+  if (s.n === 9) {
+    html += '<div class="paywall"><strong>Paywall boundary.</strong> Free illumination journey ends here. What follows is the paid full course. This is a review divider, not a real charge.</div>';
+  }
+  if (s.n === 1) {
+    html += '<h1 tabindex="-1">Hey there, Human!</h1><p>What\'s going on with you? How are you feeling right now?</p><div class="entry-wheel-space"></div><div class="cta-gap"><button type="button" id="doorFeel" class="help-btn">I feel</button></div><p class="muted">Tap to name your feeling</p>';
+  }
+  if (s.n === 2) {
+    html += '<h1 tabindex="-1">I feel…</h1><p>Tap a feeling to explore</p><div class="grid" id="wordGrid"></div><p class="wish-line">I wish I knew what I was feeling</p><div class="cta-gap"><button type="button" id="doorOff" class="help-btn">Help me</button></div>';
+  }
+  if (s.n === 3) {
+    state.design = 3;
+    state.spinning = false;
+    html += '<h1 tabindex="-1">Catch a wheel</h1><p>Tap any wheel to try on a feeling.</p><div class="float-stage" id="drawGrid"></div>';
+  }
+  if (s.n === 4) {
+    const feels = (st.feels || []).map(f => "<li>" + f + "</li>").join("");
+    html += '<h1 class="locked-title" tabindex="-1">You\'ve chosen the ' + st.noun + ' card.</h1><div id="cardScroll"><div class="cardish rec-card" id="recCard" style="border-color:' + stationBorderColor(st.id) + '; background:' + stationFillColor(st.id) + ';"><div class="card-wheels"></div><p>' + st.noun + ' can leave you feeling:</p><ul>' + feels + '</ul><p>These are all symptoms of being out of alignment with your personal creative process. This is what happens to all of us when we\'re not in our creative flow.</p><p>And when you look at the map of your creative process, ' + st.noun + ' is just outside…</p></div><div class="cta-follow"><span class="tap-text" id="toWheel" role="button" tabindex="0">See where you are</span></div><p class="muted" style="margin:0.6em 0 0.2em">Not quite sure if this fits?</p><div class="cta-gap"><button type="button" id="chooseAnother" class="help-btn">Choose another card</button></div></div>';
+  }
+  if (s.n === 5) {
+    html += '<h1 tabindex="-1">Illumination</h1><p>' + st.phrase + '</p><p>Experience: ' + st.experience + '</p><p>Task: ' + st.task + '</p><p>Reward: ' + st.reward + '</p>';
+  }
+  if (s.n === 6) {
+    html += '<h1 tabindex="-1">You are here</h1><p>' + st.noun + ' sits just outside <strong>' + st.name + '</strong>. The rest of the wheel is visible. Only this station is open.</p><div class="wheel" id="wheel"><div class="wheel-center">You are here<br>' + st.name + '</div></div><div class="cta-gap"><span class="tap-text" id="toIllum" role="button" tabindex="0">See illumination</span></div>';
+  }
+  if (s.n === 7) {
+    html += '<h1 tabindex="-1">Go deeper</h1><p>For <strong>' + st.name + '</strong>, the full course still holds:</p>';
+    html += '<div class="ph">Held back: A teaching video and a worksheet for this station. They live in the full course, not in this free illumination.</div>';
+    html += '<div class="row"><button class="primary" type="button" id="toEmail">Continue</button></div>';
+  }
+  if (s.n === 8) {
+    html += '<h1 tabindex="-1">Email capture</h1><p>Optional. If you enter an email, this scaffolding would tag it with <strong>' + st.name + '</strong>. Nothing is sent or stored.</p>';
+    html += '<form id="emailForm"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com"><div class="row"><button class="primary" type="submit">Submit email</button><button type="button" id="skipEmail">Skip</button></div></form>';
+  }
+  main.innerHTML = html;
+  drawMap();
+  document.documentElement.setAttribute("data-page", s.n === 1 ? "entry" : s.n === 4 ? "recognition" : s.n === 5 ? "illum" : s.n === 6 ? "station" : "other");
+  document.documentElement.setAttribute("data-bg", "mark");
+  if (s.n === 2) {
+    const g = document.getElementById("wordGrid");
+    STATIONS.forEach(item => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "door";
+      b.textContent = item.adjective;
+      b.onclick = () => chooseStation(item.id, item.adjective, "know");
+      g.appendChild(b);
+    });
+    const doorOff = document.getElementById("doorOff"); if (doorOff) doorOff.onclick = () => { state.door = "off"; state.design = 3; go(3); };
+  }
+  if (s.n === 3) {
+    const grid = document.getElementById("drawGrid");
+    if (grid) {
+      for (let i = 0; i < 8; i++) {
+        const w = document.createElement("div");
+        w.className = "float-wheel";
+        w.style.left = (6 + Math.random() * 72) + "%";
+        w.style.top = (8 + Math.random() * 62) + "%";
+        const img = document.createElement("img");
+        img.src = "images/wheel-mark.png";
+        img.alt = "";
+        img.style.animationDelay = (-Math.random() * 7) + "s";
+        w.style.animationDuration = (9 + Math.random() * 8) + "s";
+        w.style.animationDelay = (-Math.random() * 12) + "s";
+        w.appendChild(img);
+        w.onclick = () => {
+          const pick = STATIONS[Math.floor(Math.random() * STATIONS.length)];
+          chooseStation(pick.id, pick.adjective, "off");
+        };
+        grid.appendChild(w);
+      }
+    }
+  }
+  if (s.n === 1) {
+    document.getElementById("doorFeel").onclick = () => { state.door = "know"; go(2); };
+  }
+  if (s.n === 4) {
+    const toWheel = document.getElementById("toWheel"); if (toWheel) toWheel.onclick = () => { state.mapLit = state.stationId; state.mapOpen = true; render(); };
+    const chooseAnother = document.getElementById("chooseAnother"); if (chooseAnother) chooseAnother.onclick = () => { go(2); };
+  }
+  if (s.n === 6) {
+    document.getElementById("toIllum").onclick = () => go(5);
+  }
+  if (s.n === 7) {
+    document.getElementById("toEmail").onclick = () => go(8);
+  }
+}
+
+function chooseStation(id, pick, door) {
+  state.stationId = id;
+  state.pick = pick;
+  state.door = door;
+  go(4);
+}
+
+document.getElementById("backBtn").onclick = back;
+document.getElementById("homeBtn").onclick = () => { state.history = []; go(1, false); };
+document.getElementById("menuBtn").onclick = () => {
+  const s = document.getElementById("settings");
+  s.hidden = !s.hidden;
+};
+document.getElementById("themeBtn").onclick = () => {
+  const t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", t);
+};
+document.getElementById("logLink").onclick = () => { window.location.href = "timelog.html"; };
+document.getElementById("bannerHandle").onclick = () => {
+  const cur = document.documentElement.getAttribute("data-banner");
+  document.documentElement.setAttribute("data-banner", cur === "hide" ? "" : "hide");
+};
+
+(function() {
+  const topUpdate = document.getElementById("topUpdate");
+  let booted = null;
+  let remote = null;
+  function applyLabel(version) {
+    const verEl = document.getElementById("ver");
+    if (verEl) verEl.textContent = version;
+    const vl = document.getElementById("verLabel");
+    if (vl) vl.textContent = "You are on version " + version;
+  }
+  function loadNew() {
+    const next = remote || booted;
+    if (next) localStorage.setItem("wocSeenVersion", next);
+    if (topUpdate) topUpdate.classList.add("hidden");
+    const go = function() {
+      const url = new URL(location.href);
+      url.searchParams.set("v", String(next || Date.now()));
+      location.replace(url.href);
+    };
+    const wipe = function() {
+      if (window.caches && caches.keys) {
+        caches.keys().then(function(keys) {
+          return Promise.all(keys.map(function(k) { return caches.delete(k); }));
+        }).then(go, go);
+      } else go();
+    };
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+      navigator.serviceWorker.getRegistration().then(function(reg) {
+        if (reg) {
+          if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+          reg.update().catch(function() {});
+        }
+        wipe();
+      }).catch(wipe);
+    } else wipe();
+  }
+  function showBanner() {
+    if (!topUpdate) return;
+    topUpdate.classList.remove("hidden");
+    topUpdate.onclick = loadNew;
+    topUpdate.onkeydown = function(e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); loadNew(); }
+    };
+  }
+  window.__wocShowUpdate = showBanner;
+  function check() {
+    fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function(r) { return r.json(); }).then(function(v) {
+      if (!v || !v.version) return;
+      remote = v.version;
+      if (!booted) {
+        booted = v.version;
+        applyLabel(v.version);
+        const seen = localStorage.getItem("wocSeenVersion");
+        if (seen && seen !== v.version) showBanner();
+        if (!seen) localStorage.setItem("wocSeenVersion", v.version);
+        return;
+      }
+      if (v.version !== booted) showBanner();
+    }).catch(function() {});
+  }
+  check();
+  setInterval(check, 5000);
+  document.addEventListener("visibilitychange", function() {
+    if (document.visibilityState === "visible") check();
+  });
+  window.addEventListener("focus", check);
+  window.addEventListener("pageshow", check);
+})();
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").then(reg => {
+      if (reg.waiting) { if (window.__wocShowUpdate) window.__wocShowUpdate(); }
+      reg.addEventListener("updatefound", () => {
+        const nw = reg.installing;
+        if (nw) nw.addEventListener("statechange", () => {
+          if (nw.state === "installed" && navigator.serviceWorker.controller) {
+            if (window.__wocShowUpdate) window.__wocShowUpdate();
+          }
+        });
+      });
+    }).catch(() => {});
+  });
+}
+render();
+
+function drawMap() {
+  const old = document.getElementById("mapPage");
+  if (old) old.remove();
+  document.body.classList.toggle("map-open", state.mapOpen);
+  if (!state.mapOpen) return;
+  const page = document.createElement("div");
+  page.id = "mapPage";
+  page.className = "map-page";
+  page.innerHTML = '<button type="button" class="map-back" id="closeMap">Back</button><div class="map-stage"><img class="map" alt="Printed Wheel of Creativity" src="images/printed-wheel.png?v=320"><svg viewBox="0 0 1253 1253"></svg></div><div class="map-actions"><button type="button" class="help-btn" id="mapIllum">See illumination</button><button type="button" class="help-btn" id="mapChoose">Choose another card</button></div>';
+  const svg = page.querySelector("svg");
+  const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+  svg.appendChild(defs);
+  STATIONS.forEach((item, i) => {
+    const cx = 626, cy = 626, r0 = 468, r1 = 590;
+    const a1 = (90 - i * 30) * Math.PI / 180;
+    const a0 = a1 - 30 * Math.PI / 180;
+    const pt = (a, r) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    const [x0, y0] = pt(a0, r1);
+    const [x1, y1] = pt(a1, r1);
+    const [x2, y2] = pt(a1, r0);
+    const [x3, y3] = pt(a0, r0);
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    const d = "M " + x0 + " " + y0 + " A " + r1 + " " + r1 + " 0 0 1 " + x1 + " " + y1 + " L " + x2 + " " + y2 + " A " + r0 + " " + r0 + " 0 0 0 " + x3 + " " + y3 + " Z";
+    path.setAttribute("d", d);
+    if (state.mapLit === item.id) {
+      const clip = document.createElementNS("http://www.w3.org/2000/svg", "clipPath");
+      clip.id = "stationClip";
+      clip.setAttribute("clipPathUnits", "userSpaceOnUse");
+      const clipPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      clipPath.setAttribute("d", d);
+      clip.appendChild(clipPath);
+      defs.appendChild(clip);
+      const lit = document.createElementNS("http://www.w3.org/2000/svg", "image");
+      lit.setAttribute("href", "images/printed-wheel-color.png?v=319");
+      lit.setAttribute("width", "1253");
+      lit.setAttribute("height", "1253");
+      lit.setAttribute("clip-path", "url(#stationClip)");
+      lit.setAttribute("pointer-events", "none");
+      svg.appendChild(lit);
+    }
+    path.setAttribute("aria-label", item.name);
+    svg.appendChild(path);
+  });
+  document.querySelector(".phone-frame").appendChild(page);
+  document.getElementById("closeMap").onclick = () => { state.mapOpen = false; state.mapLit = 0; render(); };
+  document.getElementById("mapIllum").onclick = () => { state.mapOpen = false; go(5); };
+  document.getElementById("mapChoose").onclick = () => { state.mapOpen = false; state.mapLit = 0; go(2); };
+}
+
+</script>
+</div>
+<script>
+
+// Katherine intro — the clip's plate is a light studio backdrop baked into the
+// pixels, so the video element itself can never be transparent. Draw her
+// through a matte so she sits on the plain background, then fade to the welcome.
+(function() {
+  const intro = document.getElementById("katherineIntro");
+  const video = document.getElementById("katherineVideo");
+  const canvas = document.getElementById("katherineCanvas");
+  if (!intro || !video || !canvas) return;
+
+  const probe = document.createElement("canvas");
+  probe.width = 16;
+  probe.height = 24;
+  const pctx = probe.getContext("2d", { willReadFrequently: true });
+
+  let raf = 0;
+  let hideTimer = 0;
+  let watchdog = 0;
+  let fadeRaf = 0;
+  let fadeAmt = 1;
+  let held = false;
+  let goodKey = null;
+  let gl = null;
+  let glReady = false;
+  let keyLoc = null;
+  let fadeLoc = null;
+  let tex = null;
+  const plate = intro.querySelector(".intro-plate");
+
+  function setupGL() {
+    gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, preserveDrawingBuffer: true });
+    if (!gl) return false;
+    function sh(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    }
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, "attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}"));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, "precision mediump float;varying vec2 vUv;uniform sampler2D uTex;uniform vec3 uKey;uniform float uFade;void main(){vec4 c=texture2D(uTex,vUv);float dist=max(max(abs(c.r-uKey.r),abs(c.g-uKey.g)),abs(c.b-uKey.b));float sat=max(max(c.r,c.g),c.b)-min(min(c.r,c.g),c.b);float a=1.0;if(dist<0.102&&sat<0.133)a=0.0;else if(dist<0.227&&sat<0.180)a=(dist-0.102)/0.125;a*=uFade;gl_FragColor=vec4(c.rgb*a,a);}"));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "aPos");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    keyLoc = gl.getUniformLocation(prog, "uKey");
+    fadeLoc = gl.getUniformLocation(prog, "uFade");
+    tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    glReady = true;
+    return true;
+  }
+
+  function readKey() {
+    pctx.drawImage(video, 0, 0, 16, 24);
+    const d = pctx.getImageData(0, 0, 16, 24).data;
+    const pts = [[1,1],[14,1],[1,4],[14,4],[8,1]];
+    const cols = pts.map(function(p) {
+      const i = (p[1] * 16 + p[0]) * 4;
+      return [d[i], d[i+1], d[i+2]];
+    });
+    function med(ch) {
+      const a = cols.map(function(c) { return c[ch]; }).sort(function(a, b) { return a - b; });
+      return a[2] / 255;
+    }
+    return [med(0), med(1), med(2)];
+  }
+
+  function fitCanvas() {
+    const w = intro.clientWidth;
+    const h = intro.clientHeight;
+    if (!w || !h) return;
+    const ratio = 2 / 3;
+    let cw = w;
+    let ch = cw / ratio;
+    const maxH = h * 0.96;
+    if (ch > maxH) { ch = maxH; cw = ch * ratio; }
+    canvas.style.width = cw + "px";
+    canvas.style.height = ch + "px";
+  }
+
+  function draw() {
+    if (video.readyState < 2 || !video.videoWidth || !glReady) return;
+    if (canvas.width !== video.videoWidth) {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+    }
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    if (!held) {
+      goodKey = readKey();
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+    }
+    if (goodKey) gl.uniform3fv(keyLoc, goodKey);
+    gl.uniform1f(fadeLoc, fadeAmt);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  function loop() {
+    // Her line ends just after 5.2s. This clip stays bright after that,
+    // so freeze the frame and fade the still through the quiet.
+    if (!held && video.currentTime >= 5.4 && !intro.classList.contains("fade-out")) {
+      draw();
+      finishIntro();
+      return;
+    }
+    draw();
+    if (!video.paused && !video.ended) raf = requestAnimationFrame(loop);
+  }
+
+  function applyFade() {
+    if (plate) plate.style.opacity = String(fadeAmt);
+  }
+
+  function finishIntro() {
+    if (!intro.parentNode || intro.classList.contains("fade-out")) return;
+    clearTimeout(watchdog);
+    cancelAnimationFrame(raf);
+    held = true;
+    try { video.pause(); } catch (e) {}
+    intro.classList.add("fade-out");
+    intro.setAttribute("aria-hidden", "true");
+    const start = performance.now();
+    const dur = 2800;
+    cancelAnimationFrame(fadeRaf);
+    function step(now) {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = t * t * (3 - 2 * t);
+      fadeAmt = 1 - eased;
+      applyFade();
+      draw();
+      if (t < 1) fadeRaf = requestAnimationFrame(step);
+    }
+    fadeRaf = requestAnimationFrame(step);
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function() { intro.style.display = "none"; }, dur + 60);
+  }
+
+  function offerTap() {
+    if (intro.querySelector(".intro-tap")) return;
+    const tap = document.createElement("button");
+    tap.type = "button";
+    tap.className = "intro-tap";
+    tap.textContent = "Tap to hear Katherine";
+    tap.onclick = function() {
+      video.play();
+      tap.remove();
+    };
+    intro.appendChild(tap);
+  }
+
+  function playFromStart() {
+    if (!glReady) setupGL();
+    clearTimeout(hideTimer);
+    clearTimeout(watchdog);
+    cancelAnimationFrame(fadeRaf);
+    fadeAmt = 1;
+    held = false;
+    goodKey = null;
+    applyFade();
+    intro.style.display = "flex";
+    intro.classList.remove("fade-out");
+    intro.removeAttribute("aria-hidden");
+    const tap = intro.querySelector(".intro-tap");
+    if (tap) tap.remove();
+    video.muted = false;
+    video.volume = 1;
+    const begin = function() {
+      const p = video.play();
+      if (p && p.catch) p.catch(offerTap);
+    };
+    if (video.currentTime > 0.05) {
+      const onSeeked = function() {
+        video.removeEventListener("seeked", onSeeked);
+        begin();
+      };
+      video.addEventListener("seeked", onSeeked);
+      try { video.currentTime = 0; } catch (e) { begin(); }
+    } else {
+      try { video.currentTime = 0; } catch (e) {}
+      begin();
+    }
+  }
+
+  video.addEventListener("play", function() {
+    fitCanvas();
+    cancelAnimationFrame(raf);
+    loop();
+    clearTimeout(watchdog);
+    const dur = (isFinite(video.duration) && video.duration > 0) ? video.duration : 8;
+    // Backup only. The fade itself waits for the ended event, which fires
+    // when the voice track has actually finished.
+    watchdog = setTimeout(finishIntro, dur * 1000 + 1200);
+  });
+  video.addEventListener("ended", finishIntro);
+  video.addEventListener("error", function() { intro.style.display = "none"; });
+
+  window.replayKatherineIntro = playFromStart;
+  window.addEventListener("resize", fitCanvas);
+
+  if (document.readyState === "complete") playFromStart();
+  else window.addEventListener("load", playFromStart);
+})();
+
+</script>
+</body>
+</html>
+
+
