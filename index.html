@@ -503,13 +503,14 @@
   }
   #katherineIntro.fade-out { opacity: 0; pointer-events: none; }
   #katherineIntro video {
-    max-width: 100%; max-height: 100%;
+    position: relative; z-index: 1;
+    max-width: 88%; max-height: 78%;
     object-fit: contain;
     background: transparent;
   }
   #katherineIntro .intro-bg {
     position: absolute; inset: 0;
-    background: url("images/wheel-mark.png") center 38% / 72% no-repeat;
+    background: url("images/wheel-mark.png") center 36% / 70% no-repeat;
     opacity: 0.18; pointer-events: none;
   }
 
@@ -517,14 +518,6 @@
 </head>
 <body>
 <div class="phone-frame">
-
-<div id="katherineIntro">
-  <div class="intro-bg"></div>
-  <video id="katherineVideo" playsinline autoplay muted>
-    <source src="images/katherine-intro.mp4" type="video/mp4">
-  </video>
-</div>
-
 <div id="topUpdate" class="top-update hidden" role="button" tabindex="0">New version available — tap to load</div>
 <div class="ver-banner" role="status"><button type="button" class="banner-handle" id="bannerHandle" aria-label="Show version bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="verLabel">You are on version 3.10</span><button type="button" id="verUpdate" class="ver-update hidden">New version available</button><a href="timelog.html">Time log</a></div>
 <div class="wrap">
@@ -839,22 +832,30 @@ function drawMap() {
 </div>
 <script>
 
-// Katherine intro sequence
+// Katherine intro
 (function() {
   const intro = document.getElementById("katherineIntro");
   const video = document.getElementById("katherineVideo");
   if (!intro || !video) return;
-  video.muted = false;
-  video.volume = 1;
-  const playPromise = video.play();
-  if (playPromise && playPromise.catch) playPromise.catch(() => {});
+  function start() {
+    video.muted = false;
+    video.volume = 1;
+    const p = video.play();
+    if (p && p.catch) p.catch(() => {
+      // Autoplay blocked — show a tap-to-play
+      intro.style.cursor = "pointer";
+      intro.onclick = () => { video.play(); intro.onclick = null; };
+    });
+  }
   video.addEventListener("ended", () => {
     intro.classList.add("fade-out");
     setTimeout(() => intro.remove(), 1000);
   });
-  // Fallback if video fails to load
   video.addEventListener("error", () => intro.remove());
-  setTimeout(() => { if (intro.parentNode) intro.classList.add("fade-out"); }, 9000);
+  if (document.readyState === "complete") start();
+  else window.addEventListener("load", start);
+  // Safety timeout
+  setTimeout(() => { if (intro.parentNode && !intro.classList.contains("fade-out")) intro.classList.add("fade-out"); }, 12000);
 })();
 
 </script>
