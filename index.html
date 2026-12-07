@@ -520,11 +520,6 @@
     background: transparent; display: block;
     opacity: 1;
   }
-  #katherineIntro .intro-bg {
-    position: absolute; inset: 0;
-    background: url("images/wheel-mark.png") center 46% / 168% no-repeat;
-    opacity: 0.42; pointer-events: none;
-  }
   #katherineIntro .intro-tap {
     position: absolute; z-index: 2; left: 50%; top: 46%;
     transform: translate(-50%, -50%);
@@ -538,7 +533,6 @@
 
 <div id="katherineIntro">
   <div class="intro-plate"></div>
-  <div class="intro-bg"></div>
   <canvas id="katherineCanvas" aria-hidden="true"></canvas>
   <video id="katherineVideo" playsinline webkit-playsinline preload="auto">
     <source src="images/katherine-intro-h264.mp4" type="video/mp4">
@@ -908,7 +902,7 @@ function drawMap() {
 
 // Katherine intro — the clip's plate is a light studio backdrop baked into the
 // pixels, so the video element itself can never be transparent. Draw her
-// through a matte instead and leave the faint wheel showing through.
+// through a matte so she sits on the plain background, then fade to the welcome.
 (function() {
   const intro = document.getElementById("katherineIntro");
   const video = document.getElementById("katherineVideo");
@@ -931,7 +925,6 @@ function drawMap() {
   let fadeLoc = null;
   let tex = null;
   const plate = intro.querySelector(".intro-plate");
-  const wheel = intro.querySelector(".intro-bg");
 
   function setupGL() {
     gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, preserveDrawingBuffer: true });
@@ -1022,7 +1015,6 @@ function drawMap() {
 
   function applyFade() {
     if (plate) plate.style.opacity = String(fadeAmt);
-    if (wheel) wheel.style.opacity = String(0.42 * fadeAmt);
   }
 
   function finishIntro() {
