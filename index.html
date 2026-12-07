@@ -499,14 +499,14 @@
     position: fixed; inset: 0; z-index: 200;
     background: transparent;
     display: flex; align-items: center; justify-content: center;
-    transition: opacity 1.2s ease;
+    transition: opacity 0.9s ease;
   }
   #katherineIntro.fade-out { opacity: 0; pointer-events: none; }
   #katherineIntro video {
     position: relative; z-index: 1;
     max-width: 88%; max-height: 78%;
     object-fit: contain;
-    background: transparent;
+    background: transparent !important;
   }
   #katherineIntro .intro-bg {
     position: absolute; inset: 0;
@@ -623,6 +623,26 @@ function go(n, push) {
 
 function back() {
   if (state.mapOpen) { state.mapOpen = false; render(); return; }
+  // On the opening/entry screen, Back replays the intro video
+  if (state.screen === 1) {
+    const intro = document.getElementById("katherineIntro");
+    const video = document.getElementById("katherineVideo");
+    if (intro && video) {
+      intro.classList.remove("fade-out");
+      intro.style.display = "flex";
+      intro.style.opacity = "1";
+      video.currentTime = 0;
+      video.muted = false;
+      video.play().catch(() => {});
+      video.onended = () => {
+        setTimeout(() => {
+          intro.classList.add("fade-out");
+          setTimeout(() => { intro.style.display = "none"; }, 1300);
+        }, 400);
+      };
+    }
+    return;
+  }
   if (!state.history.length) return;
   state.screen = state.history.pop();
   render();
@@ -768,10 +788,6 @@ fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json())
   };
   if (topUpdate && seen && seen !== v.version) showBanner();
   if (!seen) localStorage.setItem("wocSeenVersion", v.version);
-  // Also check on focus/visibility so the banner appears without a full restart
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && seen && seen !== v.version) showBanner();
-  });
   window.__wocShowUpdate = showBanner;
 }).catch(() => {});
 if ("serviceWorker" in navigator) {
@@ -860,11 +876,8 @@ function drawMap() {
     });
   }
   video.addEventListener("ended", () => {
-    // Wait a beat so the last audio fully plays, then fade
-    setTimeout(() => {
-      intro.classList.add("fade-out");
-      setTimeout(() => intro.remove(), 1300);
-    }, 400);
+    intro.classList.add("fade-out");
+    setTimeout(() => intro.remove(), 1000);
   });
   video.addEventListener("error", () => intro.remove());
   if (document.readyState === "complete") start();
