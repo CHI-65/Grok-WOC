@@ -49,7 +49,11 @@ Time-log update commits are not work. They do not start or extend a session.
 - Version 3.42
 - Counted: 4 min
 
-## Running total
-15 hours 9 minutes.
+### 2026-12-07 (2:41–2:45 PM MST)
+- Read Katherine's 7 Dec email and the updated master copy grid. New "You feel" bullets for all 12 stations, plus the Hunger phrase now lower-case "missing"
+- Counted: 4 min
 
-Zoom call 60 min, version 1.5 10 min, 743 min through Version 3.21, plus 20 min on 2026-12-07 frame rework, plus 42 min on Katherine intro (3.31), plus 30 min on the isolated intro, banner, and opening fade (3.36–3.41), plus 4 min on the new intro clip (3.42).
+## Running total
+15 hours 13 minutes.
+
+Zoom call 60 min, version 1.5 10 min, 743 min through Version 3.21, plus 20 min on 2026-12-07 frame rework, plus 42 min on Katherine intro (3.31), plus 30 min on the isolated intro, banner, and opening fade (3.36–3.41), plus 4 min on the new intro clip (3.42), plus 4 min reviewing the 7 Dec felt-word grid.
