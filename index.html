@@ -497,21 +497,29 @@
   /* Katherine intro overlay */
   #katherineIntro {
     position: fixed; inset: 0; z-index: 200;
-    background: transparent;
-    display: flex; align-items: center; justify-content: center;
+    background: var(--bg);
+    display: flex; align-items: flex-end; justify-content: center;
     transition: opacity 0.9s ease;
   }
   #katherineIntro.fade-out { opacity: 0; pointer-events: none; }
   #katherineIntro video {
+    position: absolute; width: 4px; height: 4px; opacity: 0;
+    pointer-events: none; left: 0; bottom: 0;
+  }
+  #katherineIntro canvas {
     position: relative; z-index: 1;
-    max-width: 88%; max-height: 78%;
-    object-fit: contain;
-    background: transparent !important;
+    height: 96%; width: auto; max-width: 100%;
+    background: transparent; display: block;
   }
   #katherineIntro .intro-bg {
     position: absolute; inset: 0;
-    background: url("images/wheel-mark.png") center 36% / 70% no-repeat;
-    opacity: 0.18; pointer-events: none;
+    background: url("images/wheel-mark.png") center 34% / 56% no-repeat;
+    opacity: 0.2; pointer-events: none;
+  }
+  #katherineIntro .intro-tap {
+    position: absolute; z-index: 2; left: 50%; top: 46%;
+    transform: translate(-50%, -50%);
+    min-height: 56px; padding: 12px 18px;
   }
 
 </style>
@@ -521,7 +529,9 @@
 
 <div id="katherineIntro">
   <div class="intro-bg"></div>
-  <video id="katherineVideo" playsinline preload="auto">
+  <canvas id="katherineCanvas" aria-hidden="true"></canvas>
+  <video id="katherineVideo" playsinline webkit-playsinline preload="auto">
+    <source src="images/katherine-intro-h264.mp4" type="video/mp4">
     <source src="images/katherine-intro.mp4" type="video/mp4">
   </video>
 </div>
@@ -860,30 +870,135 @@ function drawMap() {
 </div>
 <script>
 
-// Katherine intro
+// Katherine intro — the clip's plate is a light studio backdrop baked into the
+// pixels, so the video element itself can never be transparent. Draw her
+// through a matte instead and leave the faint wheel showing through.
 (function() {
   const intro = document.getElementById("katherineIntro");
   const video = document.getElementById("katherineVideo");
-  if (!intro || !video) return;
+  const canvas = document.getElementById("katherineCanvas");
+  if (!intro || !video || !canvas) return;
+
+  const probe = document.createElement("canvas");
+  probe.width = 16;
+  probe.height = 24;
+  const pctx = probe.getContext("2d", { willReadFrequently: true });
+
+  let raf = 0;
+  let gl = null;
+  let glReady = false;
+  let keyLoc = null;
+  let tex = null;
+
+  function setupGL() {
+    gl = canvas.getContext("webgl", { premultipliedAlpha: false, alpha: true, preserveDrawingBuffer: true });
+    if (!gl) return false;
+    function sh(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    }
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, "attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}"));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, "precision mediump float;varying vec2 vUv;uniform sampler2D uTex;uniform vec3 uKey;void main(){vec4 c=texture2D(uTex,vUv);float dist=max(max(abs(c.r-uKey.r),abs(c.g-uKey.g)),abs(c.b-uKey.b));float sat=max(max(c.r,c.g),c.b)-min(min(c.r,c.g),c.b);float a=1.0;if(dist<0.102&&sat<0.133)a=0.0;else if(dist<0.227&&sat<0.180)a=(dist-0.102)/0.125;gl_FragColor=vec4(c.rgb,a);}"));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "aPos");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    keyLoc = gl.getUniformLocation(prog, "uKey");
+    tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    glReady = true;
+    return true;
+  }
+
+  function readKey() {
+    pctx.drawImage(video, 0, 0, 16, 24);
+    const d = pctx.getImageData(0, 0, 16, 24).data;
+    const pts = [[1,1],[14,1],[1,4],[14,4],[8,1]];
+    const cols = pts.map(function(p) {
+      const i = (p[1] * 16 + p[0]) * 4;
+      return [d[i], d[i+1], d[i+2]];
+    });
+    function med(ch) {
+      const a = cols.map(function(c) { return c[ch]; }).sort(function(a, b) { return a - b; });
+      return a[2] / 255;
+    }
+    return [med(0), med(1), med(2)];
+  }
+
+  function draw() {
+    if (video.readyState < 2 || !video.videoWidth) return;
+    const key = readKey();
+    if (glReady) {
+      if (canvas.width !== video.videoWidth) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+      }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+      gl.uniform3fv(keyLoc, key);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+  }
+
+  function loop() {
+    draw();
+    if (!video.paused && !video.ended) raf = requestAnimationFrame(loop);
+  }
+
+  function finishIntro() {
+    if (intro.classList.contains("fade-out")) return;
+    intro.classList.add("fade-out");
+    setTimeout(function() { intro.remove(); }, 1000);
+  }
+
+  video.addEventListener("play", function() {
+    cancelAnimationFrame(raf);
+    loop();
+  });
+  video.addEventListener("ended", finishIntro);
+  video.addEventListener("error", function() { intro.remove(); });
+
   function start() {
+    if (!glReady) setupGL();
     video.muted = false;
     video.volume = 1;
     const p = video.play();
-    if (p && p.catch) p.catch(() => {
-      // Autoplay blocked — show a tap-to-play
-      intro.style.cursor = "pointer";
-      intro.onclick = () => { video.play(); intro.onclick = null; };
+    if (p && p.catch) p.catch(function() {
+      if (intro.querySelector(".intro-tap")) return;
+      const tap = document.createElement("button");
+      tap.type = "button";
+      tap.className = "intro-tap";
+      tap.textContent = "Tap to hear Katherine";
+      tap.onclick = function() {
+        video.play();
+        tap.remove();
+      };
+      intro.appendChild(tap);
     });
   }
-  video.addEventListener("ended", () => {
-    intro.classList.add("fade-out");
-    setTimeout(() => intro.remove(), 1000);
-  });
-  video.addEventListener("error", () => intro.remove());
+
   if (document.readyState === "complete") start();
   else window.addEventListener("load", start);
-  // Safety timeout
-  setTimeout(() => { if (intro.parentNode && !intro.classList.contains("fade-out")) intro.classList.add("fade-out"); }, 12000);
+  setTimeout(function() {
+    if (intro.parentNode && !intro.classList.contains("fade-out")) intro.classList.add("fade-out");
+  }, 12000);
 })();
 
 </script>

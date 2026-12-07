@@ -26,7 +26,12 @@ Time-log update commits are not work. They do not start or extend a session.
 - Version 3.31
 - Counted: 42 min
 
-## Running total
-14 hours 35 minutes.
+### 2026-12-07 (11:18–11:25 AM MST)
+- Katherine intro: keyed the baked-in studio backdrop out so she sits on the faint wheel, full figure, no white plate
+- Version 3.36
+- Counted: 7 min
 
-Zoom call 60 min, version 1.5 10 min, 743 min through Version 3.21, plus 20 min on 2026-12-07 frame rework, plus 42 min on Katherine intro (3.31).
+## Running total
+14 hours 42 minutes.
+
+Zoom call 60 min, version 1.5 10 min, 743 min through Version 3.21, plus 20 min on 2026-12-07 frame rework, plus 42 min on Katherine intro (3.31), plus 7 min on the isolated intro plate (3.36).
