@@ -1,0 +1,27 @@
+# Wheel of Creativity — time log
+
+For client review. Clock runs on work in this Wheel of Creativity chat, on app-changing commits, and on the Zoom calls.
+
+Time-log update commits are not work. They do not start or extend a session.
+
+## Sessions
+
+### Zoom call
+2026-10-07, about 4:00–5:00 PM local.
+- Counted: 60 min
+
+### Version 1.5
+- Counted: 10 min
+
+### App sessions through Version 3.21
+- Counted: 743 min
+
+### 2026-12-07 (9:15–9:35 AM MST)
+- iPad phone-frame rework (flex centering, map inside frame, sizing fixes)
+- Version 3.30
+- Counted: 20 min
+
+## Running total
+13 hours 53 minutes.
+
+Zoom call 60 min, version 1.5 10 min, 743 min through Version 3.21, plus 20 min on 2026-12-07 frame rework.
