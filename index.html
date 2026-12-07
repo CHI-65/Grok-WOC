@@ -919,6 +919,8 @@ function drawMap() {
   let watchdog = 0;
   let fadeRaf = 0;
   let fadeAmt = 1;
+  let held = false;
+  let goodKey = null;
   let gl = null;
   let glReady = false;
   let keyLoc = null;
@@ -990,26 +992,40 @@ function drawMap() {
   }
 
   function draw() {
-    if (video.readyState < 2 || !video.videoWidth) return;
-    const key = readKey();
-    if (glReady) {
-      if (canvas.width !== video.videoWidth) {
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-      }
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
-      gl.uniform3fv(keyLoc, key);
-      gl.uniform1f(fadeLoc, fadeAmt);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (video.readyState < 2 || !video.videoWidth || !glReady) return;
+    if (canvas.width !== video.videoWidth) {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
     }
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    if (!held) {
+      const key = readKey();
+      const lum = (key[0] + key[1] + key[2]) / 3;
+      // The file fades itself to black just after she speaks. Keep the last
+      // bright frame instead of letting that baked fade show through.
+      if (goodKey && video.currentTime > 0.6 && lum < 0.74) {
+        held = true;
+      } else {
+        goodKey = key;
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+      }
+    }
+    if (goodKey) gl.uniform3fv(keyLoc, goodKey);
+    gl.uniform1f(fadeLoc, fadeAmt);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
   function loop() {
     draw();
+    // Hold the still through the last of her line, then fade it.
+    // Speech is done just after 5.2s; the picture has already been frozen.
+    if (held && video.currentTime >= 5.25 && !intro.classList.contains("fade-out")) {
+      finishIntro();
+      return;
+    }
     if (!video.paused && !video.ended) raf = requestAnimationFrame(loop);
   }
 
@@ -1021,6 +1037,8 @@ function drawMap() {
     if (!intro.parentNode || intro.classList.contains("fade-out")) return;
     clearTimeout(watchdog);
     cancelAnimationFrame(raf);
+    held = true;
+    try { video.pause(); } catch (e) {}
     intro.classList.add("fade-out");
     intro.setAttribute("aria-hidden", "true");
     const start = performance.now();
@@ -1058,6 +1076,8 @@ function drawMap() {
     clearTimeout(watchdog);
     cancelAnimationFrame(fadeRaf);
     fadeAmt = 1;
+    held = false;
+    goodKey = null;
     applyFade();
     intro.style.display = "flex";
     intro.classList.remove("fade-out");
