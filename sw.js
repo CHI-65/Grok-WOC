@@ -1,4 +1,4 @@
-const CACHE = "woc-scaffolding-v142";
+const CACHE = "woc-scaffolding-v143";
 const FILES = [
   "./",
   "./index.html",

@@ -53,7 +53,12 @@ Time-log update commits are not work. They do not start or extend a session.
 - Read Katherine's 7 Dec email and the updated master copy grid. New "You feel" bullets for all 12 stations, plus the Hunger phrase now lower-case "missing"
 - Counted: 4 min
 
-## Running total
-15 hours 13 minutes.
+### 2026-12-07 (2:57–2:59 PM MST)
+- Replaced the "You feel" bullets with Katherine's 7 Dec grid. Corrected "have to compete" and dropped the blank Resistance bullet. Hunger phrase is now "Something's missing."
+- Version 3.43
+- Counted: 2 min
 
-Zoom call 60 min, version 1.5 10 min, 743 min through Version 3.21, plus 20 min on 2026-12-07 frame rework, plus 42 min on Katherine intro (3.31), plus 30 min on the isolated intro, banner, and opening fade (3.36–3.41), plus 4 min on the new intro clip (3.42), plus 4 min reviewing the 7 Dec felt-word grid.
+## Running total
+15 hours 15 minutes.
+
+Zoom call 60 min, version 1.5 10 min, 743 min through Version 3.21, plus 20 min on 2026-12-07 frame rework, plus 42 min on Katherine intro (3.31), plus 30 min on the isolated intro, banner, and opening fade (3.36–3.41), plus 4 min on the new intro clip (3.42), plus 4 min reviewing the 7 Dec felt-word grid, plus 2 min putting those bullets in (3.43).
