@@ -497,9 +497,9 @@
   /* Katherine intro overlay */
   #katherineIntro {
     position: fixed; inset: 0; z-index: 200;
-    background: var(--bg);
+    background: transparent;
     display: flex; align-items: center; justify-content: center;
-    transition: opacity 0.9s ease;
+    transition: opacity 1.2s ease;
   }
   #katherineIntro.fade-out { opacity: 0; pointer-events: none; }
   #katherineIntro video {
@@ -768,6 +768,10 @@ fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json())
   };
   if (topUpdate && seen && seen !== v.version) showBanner();
   if (!seen) localStorage.setItem("wocSeenVersion", v.version);
+  // Also check on focus/visibility so the banner appears without a full restart
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && seen && seen !== v.version) showBanner();
+  });
   window.__wocShowUpdate = showBanner;
 }).catch(() => {});
 if ("serviceWorker" in navigator) {
@@ -856,8 +860,11 @@ function drawMap() {
     });
   }
   video.addEventListener("ended", () => {
-    intro.classList.add("fade-out");
-    setTimeout(() => intro.remove(), 1000);
+    // Wait a beat so the last audio fully plays, then fade
+    setTimeout(() => {
+      intro.classList.add("fade-out");
+      setTimeout(() => intro.remove(), 1300);
+    }, 400);
   });
   video.addEventListener("error", () => intro.remove());
   if (document.readyState === "complete") start();
