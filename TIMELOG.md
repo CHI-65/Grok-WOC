@@ -21,7 +21,12 @@ Time-log update commits are not work. They do not start or extend a session.
 - Version 3.30
 - Counted: 20 min
 
-## Running total
-13 hours 53 minutes.
+### 2026-12-07 (10:20–11:02 AM MST)
+- Katherine avatar intro: lip-synced video, isolated cutout, fade-to-welcome
+- Version 3.31
+- Counted: 42 min
 
-Zoom call 60 min, version 1.5 10 min, 743 min through Version 3.21, plus 20 min on 2026-12-07 frame rework.
+## Running total
+14 hours 35 minutes.
+
+Zoom call 60 min, version 1.5 10 min, 743 min through Version 3.21, plus 20 min on 2026-12-07 frame rework, plus 42 min on Katherine intro (3.31).
