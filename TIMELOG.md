@@ -26,7 +26,7 @@ Time-log update commits are not work. They do not start or extend a session.
 - Version 3.31
 - Counted: 42 min
 
-### 2026-12-07 (11:18–11:30 AM MST)
+### 2026-12-07 (11:18–11:40 AM MST)
 - Katherine intro: keyed the baked-in studio backdrop out so she sits on the faint wheel, full figure, no white plate
 - Version 3.36
 - Fade starts only after her voice finishes, then the welcome screen is there on the same wheel
@@ -34,9 +34,13 @@ Time-log update commits are not work. They do not start or extend a session.
 - Version 3.37
 - Version banner shows as soon as a newer version is up, including while the app is already open. Tap loads that version in place
 - Version 3.38
-- Counted: 12 min
+- Opening figure keeps the video's real proportions instead of stretching tall
+- Larger wheel behind her for the opening only; the welcome page stays as it was
+- She fades out slowly, in her own colors, with no negative look
+- Version 3.39
+- Counted: 22 min
 
 ## Running total
-14 hours 47 minutes.
+14 hours 57 minutes.
 
-Zoom call 60 min, version 1.5 10 min, 743 min through Version 3.21, plus 20 min on 2026-12-07 frame rework, plus 42 min on Katherine intro (3.31), plus 12 min on the isolated intro and update banner (3.36–3.38).
+Zoom call 60 min, version 1.5 10 min, 743 min through Version 3.21, plus 20 min on 2026-12-07 frame rework, plus 42 min on Katherine intro (3.31), plus 22 min on the isolated intro, banner, and opening fade (3.36–3.39).

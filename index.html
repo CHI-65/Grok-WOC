@@ -494,27 +494,36 @@
   }
 
 
-  /* Katherine intro overlay */
+  /* Katherine intro overlay. The canvas must keep the clip's 2:3 frame.
+     A fixed height plus max-width was squashing her on a phone. */
   #katherineIntro {
     position: fixed; inset: 0; z-index: 200;
-    background: var(--bg);
+    background: transparent;
     display: flex; align-items: flex-end; justify-content: center;
-    transition: opacity 0.9s ease;
   }
-  #katherineIntro.fade-out { opacity: 0; pointer-events: none; }
+  #katherineIntro.fade-out { pointer-events: none; }
+  #katherineIntro .intro-plate {
+    position: absolute; inset: 0;
+    background: var(--bg);
+  }
   #katherineIntro video {
     position: absolute; width: 4px; height: 4px; opacity: 0;
     pointer-events: none; left: 0; bottom: 0;
   }
   #katherineIntro canvas {
     position: relative; z-index: 1;
-    height: 96%; width: auto; max-width: 100%;
+    width: auto; height: auto;
+    max-width: 100%; max-height: 96%;
+    aspect-ratio: 2 / 3;
+    min-width: 0; min-height: 0;
+    flex: 0 1 auto;
     background: transparent; display: block;
+    opacity: 1;
   }
   #katherineIntro .intro-bg {
     position: absolute; inset: 0;
-    background: url("images/wheel-mark.png") center 34% / 56% no-repeat;
-    opacity: 0.2; pointer-events: none;
+    background: url("images/wheel-mark.png") center 46% / 168% no-repeat;
+    opacity: 0.42; pointer-events: none;
   }
   #katherineIntro .intro-tap {
     position: absolute; z-index: 2; left: 50%; top: 46%;
@@ -528,6 +537,7 @@
 <div class="phone-frame">
 
 <div id="katherineIntro">
+  <div class="intro-plate"></div>
   <div class="intro-bg"></div>
   <canvas id="katherineCanvas" aria-hidden="true"></canvas>
   <video id="katherineVideo" playsinline webkit-playsinline preload="auto">
@@ -913,13 +923,18 @@ function drawMap() {
   let raf = 0;
   let hideTimer = 0;
   let watchdog = 0;
+  let fadeRaf = 0;
+  let fadeAmt = 1;
   let gl = null;
   let glReady = false;
   let keyLoc = null;
+  let fadeLoc = null;
   let tex = null;
+  const plate = intro.querySelector(".intro-plate");
+  const wheel = intro.querySelector(".intro-bg");
 
   function setupGL() {
-    gl = canvas.getContext("webgl", { premultipliedAlpha: false, alpha: true, preserveDrawingBuffer: true });
+    gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, preserveDrawingBuffer: true });
     if (!gl) return false;
     function sh(type, src) {
       const s = gl.createShader(type);
@@ -929,7 +944,7 @@ function drawMap() {
     }
     const prog = gl.createProgram();
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, "attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}"));
-    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, "precision mediump float;varying vec2 vUv;uniform sampler2D uTex;uniform vec3 uKey;void main(){vec4 c=texture2D(uTex,vUv);float dist=max(max(abs(c.r-uKey.r),abs(c.g-uKey.g)),abs(c.b-uKey.b));float sat=max(max(c.r,c.g),c.b)-min(min(c.r,c.g),c.b);float a=1.0;if(dist<0.102&&sat<0.133)a=0.0;else if(dist<0.227&&sat<0.180)a=(dist-0.102)/0.125;gl_FragColor=vec4(c.rgb,a);}"));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, "precision mediump float;varying vec2 vUv;uniform sampler2D uTex;uniform vec3 uKey;uniform float uFade;void main(){vec4 c=texture2D(uTex,vUv);float dist=max(max(abs(c.r-uKey.r),abs(c.g-uKey.g)),abs(c.b-uKey.b));float sat=max(max(c.r,c.g),c.b)-min(min(c.r,c.g),c.b);float a=1.0;if(dist<0.102&&sat<0.133)a=0.0;else if(dist<0.227&&sat<0.180)a=(dist-0.102)/0.125;a*=uFade;gl_FragColor=vec4(c.rgb*a,a);}"));
     gl.linkProgram(prog);
     gl.useProgram(prog);
     const buf = gl.createBuffer();
@@ -939,6 +954,7 @@ function drawMap() {
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     keyLoc = gl.getUniformLocation(prog, "uKey");
+    fadeLoc = gl.getUniformLocation(prog, "uFade");
     tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -946,7 +962,7 @@ function drawMap() {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     glReady = true;
     return true;
@@ -967,6 +983,19 @@ function drawMap() {
     return [med(0), med(1), med(2)];
   }
 
+  function fitCanvas() {
+    const w = intro.clientWidth;
+    const h = intro.clientHeight;
+    if (!w || !h) return;
+    const ratio = 2 / 3;
+    let cw = w;
+    let ch = cw / ratio;
+    const maxH = h * 0.96;
+    if (ch > maxH) { ch = maxH; cw = ch * ratio; }
+    canvas.style.width = cw + "px";
+    canvas.style.height = ch + "px";
+  }
+
   function draw() {
     if (video.readyState < 2 || !video.videoWidth) return;
     const key = readKey();
@@ -981,6 +1010,7 @@ function drawMap() {
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
       gl.uniform3fv(keyLoc, key);
+      gl.uniform1f(fadeLoc, fadeAmt);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
   }
@@ -990,14 +1020,31 @@ function drawMap() {
     if (!video.paused && !video.ended) raf = requestAnimationFrame(loop);
   }
 
+  function applyFade() {
+    if (plate) plate.style.opacity = String(fadeAmt);
+    if (wheel) wheel.style.opacity = String(0.42 * fadeAmt);
+  }
+
   function finishIntro() {
     if (!intro.parentNode || intro.classList.contains("fade-out")) return;
     clearTimeout(watchdog);
-    intro.style.opacity = "";
+    cancelAnimationFrame(raf);
     intro.classList.add("fade-out");
     intro.setAttribute("aria-hidden", "true");
+    const start = performance.now();
+    const dur = 2800;
+    cancelAnimationFrame(fadeRaf);
+    function step(now) {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = t * t * (3 - 2 * t);
+      fadeAmt = 1 - eased;
+      applyFade();
+      draw();
+      if (t < 1) fadeRaf = requestAnimationFrame(step);
+    }
+    fadeRaf = requestAnimationFrame(step);
     clearTimeout(hideTimer);
-    hideTimer = setTimeout(function() { intro.style.display = "none"; }, 1000);
+    hideTimer = setTimeout(function() { intro.style.display = "none"; }, dur + 60);
   }
 
   function offerTap() {
@@ -1017,8 +1064,10 @@ function drawMap() {
     if (!glReady) setupGL();
     clearTimeout(hideTimer);
     clearTimeout(watchdog);
+    cancelAnimationFrame(fadeRaf);
+    fadeAmt = 1;
+    applyFade();
     intro.style.display = "flex";
-    intro.style.opacity = "";
     intro.classList.remove("fade-out");
     intro.removeAttribute("aria-hidden");
     const tap = intro.querySelector(".intro-tap");
@@ -1043,6 +1092,7 @@ function drawMap() {
   }
 
   video.addEventListener("play", function() {
+    fitCanvas();
     cancelAnimationFrame(raf);
     loop();
     clearTimeout(watchdog);
@@ -1055,6 +1105,7 @@ function drawMap() {
   video.addEventListener("error", function() { intro.style.display = "none"; });
 
   window.replayKatherineIntro = playFromStart;
+  window.addEventListener("resize", fitCanvas);
 
   if (document.readyState === "complete") playFromStart();
   else window.addEventListener("load", playFromStart);
