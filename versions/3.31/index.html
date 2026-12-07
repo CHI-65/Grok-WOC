@@ -493,6 +493,27 @@
     100% { transform: translate(0, 0); }
   }
 
+
+  /* Katherine intro overlay */
+  #katherineIntro {
+    position: fixed; inset: 0; z-index: 200;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.9s ease;
+  }
+  #katherineIntro.fade-out { opacity: 0; pointer-events: none; }
+  #katherineIntro video {
+    position: relative; z-index: 1;
+    max-width: 88%; max-height: 78%;
+    object-fit: contain;
+    background: transparent;
+  }
+  #katherineIntro .intro-bg {
+    position: absolute; inset: 0;
+    background: url("images/wheel-mark.png") center 36% / 70% no-repeat;
+    opacity: 0.18; pointer-events: none;
+  }
+
 </style>
 </head>
 <body>
@@ -809,6 +830,35 @@ function drawMap() {
 
 </script>
 </div>
+<script>
+
+// Katherine intro
+(function() {
+  const intro = document.getElementById("katherineIntro");
+  const video = document.getElementById("katherineVideo");
+  if (!intro || !video) return;
+  function start() {
+    video.muted = false;
+    video.volume = 1;
+    const p = video.play();
+    if (p && p.catch) p.catch(() => {
+      // Autoplay blocked — show a tap-to-play
+      intro.style.cursor = "pointer";
+      intro.onclick = () => { video.play(); intro.onclick = null; };
+    });
+  }
+  video.addEventListener("ended", () => {
+    intro.classList.add("fade-out");
+    setTimeout(() => intro.remove(), 1000);
+  });
+  video.addEventListener("error", () => intro.remove());
+  if (document.readyState === "complete") start();
+  else window.addEventListener("load", start);
+  // Safety timeout
+  setTimeout(() => { if (intro.parentNode && !intro.classList.contains("fade-out")) intro.classList.add("fade-out"); }, 12000);
+})();
+
+</script>
 </body>
 </html>
 
