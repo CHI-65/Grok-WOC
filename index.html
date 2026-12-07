@@ -635,22 +635,7 @@ function back() {
   if (state.mapOpen) { state.mapOpen = false; render(); return; }
   // On the opening/entry screen, Back replays the intro video
   if (state.screen === 1) {
-    const intro = document.getElementById("katherineIntro");
-    const video = document.getElementById("katherineVideo");
-    if (intro && video) {
-      intro.classList.remove("fade-out");
-      intro.style.display = "flex";
-      intro.style.opacity = "1";
-      video.currentTime = 0;
-      video.muted = false;
-      video.play().catch(() => {});
-      video.onended = () => {
-        setTimeout(() => {
-          intro.classList.add("fade-out");
-          setTimeout(() => { intro.style.display = "none"; }, 1300);
-        }, 400);
-      };
-    }
+    if (window.replayKatherineIntro) window.replayKatherineIntro();
     return;
   }
   if (!state.history.length) return;
@@ -661,7 +646,7 @@ function back() {
 function render() {
   const s = SCREENS[state.screen - 1];
   const st = stationById(state.stationId);
-  document.getElementById("backBtn").disabled = state.history.length === 0 && !state.mapOpen;
+  document.getElementById("backBtn").disabled = state.history.length === 0 && !state.mapOpen && state.screen !== 1;
   let html = "";
   if (s.n === 9) {
     html += '<div class="paywall"><strong>Paywall boundary.</strong> Free illumination journey ends here. What follows is the paid full course. This is a review divider, not a real charge.</div>';
@@ -885,6 +870,8 @@ function drawMap() {
   const pctx = probe.getContext("2d", { willReadFrequently: true });
 
   let raf = 0;
+  let hideTimer = 0;
+  let watchdog = 0;
   let gl = null;
   let glReady = false;
   let keyLoc = null;
@@ -963,42 +950,73 @@ function drawMap() {
   }
 
   function finishIntro() {
-    if (intro.classList.contains("fade-out")) return;
+    if (!intro.parentNode || intro.classList.contains("fade-out")) return;
+    clearTimeout(watchdog);
+    intro.style.opacity = "";
     intro.classList.add("fade-out");
-    setTimeout(function() { intro.remove(); }, 1000);
+    intro.setAttribute("aria-hidden", "true");
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function() { intro.style.display = "none"; }, 1000);
+  }
+
+  function offerTap() {
+    if (intro.querySelector(".intro-tap")) return;
+    const tap = document.createElement("button");
+    tap.type = "button";
+    tap.className = "intro-tap";
+    tap.textContent = "Tap to hear Katherine";
+    tap.onclick = function() {
+      video.play();
+      tap.remove();
+    };
+    intro.appendChild(tap);
+  }
+
+  function playFromStart() {
+    if (!glReady) setupGL();
+    clearTimeout(hideTimer);
+    clearTimeout(watchdog);
+    intro.style.display = "flex";
+    intro.style.opacity = "";
+    intro.classList.remove("fade-out");
+    intro.removeAttribute("aria-hidden");
+    const tap = intro.querySelector(".intro-tap");
+    if (tap) tap.remove();
+    video.muted = false;
+    video.volume = 1;
+    const begin = function() {
+      const p = video.play();
+      if (p && p.catch) p.catch(offerTap);
+    };
+    if (video.currentTime > 0.05) {
+      const onSeeked = function() {
+        video.removeEventListener("seeked", onSeeked);
+        begin();
+      };
+      video.addEventListener("seeked", onSeeked);
+      try { video.currentTime = 0; } catch (e) { begin(); }
+    } else {
+      try { video.currentTime = 0; } catch (e) {}
+      begin();
+    }
   }
 
   video.addEventListener("play", function() {
     cancelAnimationFrame(raf);
     loop();
+    clearTimeout(watchdog);
+    const dur = (isFinite(video.duration) && video.duration > 0) ? video.duration : 8;
+    // Backup only. The fade itself waits for the ended event, which fires
+    // when the voice track has actually finished.
+    watchdog = setTimeout(finishIntro, dur * 1000 + 1200);
   });
   video.addEventListener("ended", finishIntro);
-  video.addEventListener("error", function() { intro.remove(); });
+  video.addEventListener("error", function() { intro.style.display = "none"; });
 
-  function start() {
-    if (!glReady) setupGL();
-    video.muted = false;
-    video.volume = 1;
-    const p = video.play();
-    if (p && p.catch) p.catch(function() {
-      if (intro.querySelector(".intro-tap")) return;
-      const tap = document.createElement("button");
-      tap.type = "button";
-      tap.className = "intro-tap";
-      tap.textContent = "Tap to hear Katherine";
-      tap.onclick = function() {
-        video.play();
-        tap.remove();
-      };
-      intro.appendChild(tap);
-    });
-  }
+  window.replayKatherineIntro = playFromStart;
 
-  if (document.readyState === "complete") start();
-  else window.addEventListener("load", start);
-  setTimeout(function() {
-    if (intro.parentNode && !intro.classList.contains("fade-out")) intro.classList.add("fade-out");
-  }, 12000);
+  if (document.readyState === "complete") playFromStart();
+  else window.addEventListener("load", playFromStart);
 })();
 
 </script>
