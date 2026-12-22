@@ -59,9 +59,9 @@ Time-log update commits are not work. They do not start or extend a session.
 - Counted: 2 min
 
 ## Running total
-15 hours 31 minutes.
+15 hours 43 minutes.
 
-Zoom call 60 min, version 1.5 10 min, 743 min through Version 3.21, plus 20 min on 2026-12-07 frame rework, plus 42 min on Katherine intro (3.31), plus 30 min on the isolated intro, banner, and opening fade (3.36–3.41), plus 4 min on the new intro clip (3.42), plus 4 min reviewing the 7 Dec felt-word grid, plus 2 min putting those bullets in (3.43), plus 10 min on the 10Dec26d copy and Hunger path (3.44), plus 6 min renaming the Pruning card to Ambivalence (3.45).
+Zoom call 60 min, version 1.5 10 min, 743 min through Version 3.21, plus 20 min on 2026-12-07 frame rework, plus 42 min on Katherine intro (3.31), plus 30 min on the isolated intro, banner, and opening fade (3.36–3.41), plus 4 min on the new intro clip (3.42), plus 4 min reviewing the 7 Dec felt-word grid, plus 2 min putting those bullets in (3.43), plus 10 min on the 10Dec26d copy and Hunger path (3.44), plus 6 min renaming the Pruning card to Ambivalence (3.45), plus 12 min on the avatar hold-and-fade sequence (3.46).
 
 ### 2026-12-22 (9:55–10:05 AM MST)
 - Applied Katherine's 10Dec26d screen copy grid as current source
@@ -79,3 +79,9 @@ Zoom call 60 min, version 1.5 10 min, 743 min through Version 3.21, plus 20 min 
 - Updated the "You feel" bullets for Ambivalence from the grid
 - Version 3.45
 - Counted: 6 min
+
+### 2026-12-22 (11:38–11:50 AM MST)
+- Built the avatar sequence: she stays in place after the intro, watermark and "How are you feeling?" fade in around her while she holds, choices are visible and tappable
+- Second script plays when images/katherine-welcome.mp4 is present; until then she holds
+- Version 3.46
+- Counted: 12 min

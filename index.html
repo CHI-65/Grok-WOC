@@ -526,6 +526,15 @@
     min-height: 56px; padding: 12px 18px;
   }
 
+
+  /* Avatar stays; home content fades in around her */
+  #katherineIntro.held { pointer-events: none; background: transparent; }
+  #katherineIntro.held .intro-plate { opacity: 0; transition: opacity 1.2s ease; }
+  #katherineIntro.held canvas { pointer-events: none; }
+  .home-fade { opacity: 0; transition: opacity 1.4s ease; }
+  .home-fade.in { opacity: 1; }
+  .home-fade .cta-gap, .home-fade .help-btn { pointer-events: auto; }
+
 </style>
 </head>
 <body>
@@ -534,7 +543,8 @@
 <div id="katherineIntro">
   <div class="intro-plate"></div>
   <canvas id="katherineCanvas" aria-hidden="true"></canvas>
-  <video id="katherineVideo" playsinline webkit-playsinline preload="auto">
+  <video id="katherineWelcome" style="display:none" preload="none"><source src="images/katherine-welcome.mp4" type="video/mp4"></video>
+<video id="katherineVideo" playsinline webkit-playsinline preload="auto">
     <source src="images/katherine-intro-h264.mp4?v=342" type="video/mp4">
     <source src="images/katherine-intro.mp4?v=342" type="video/mp4">
   </video>
@@ -656,7 +666,7 @@ function render() {
     html += '<div class="paywall"><strong>Paywall boundary.</strong> Free illumination journey ends here. What follows is the paid full course. This is a review divider, not a real charge.</div>';
   }
   if (s.n === 1) {
-    html += '<h1 tabindex="-1">How are you feeling?</h1><p class="avatar-line">Whatever brought you here, whether it\'s feeling stuck, scattered, or just off, nothing\'s wrong with you. You\'re somewhere in your creative process, and there\'s a map for it. I\'m Katherine Robertson-Pilling, and I created the Wheel of Creativity. Tap what you\'re feeling, and I\'ll show you where you are and one step to take right now. It\'s free.</p><div class="entry-wheel-space"></div><div class="cta-gap"><button type="button" id="doorFeel" class="help-btn">I FEEL…</button></div><p class="muted">Tap to name your feeling.</p>';
+    html += '<div class="home-fade" id="homeFade"><h1 tabindex="-1">How are you feeling?</h1><p class="avatar-line muted" id="avatarCaption">Whatever brought you here, whether it\'s feeling stuck, scattered, or just off, nothing\'s wrong with you. You\'re somewhere in your creative process, and there\'s a map for it. I\'m Katherine Robertson-Pilling, and I created the Wheel of Creativity. Tap what you\'re feeling, and I\'ll show you where you are and one step to take right now. It\'s free.</p><div class="entry-wheel-space"></div><div class="cta-gap"><button type="button" id="doorFeel" class="help-btn">I FEEL…</button></div><p class="muted">Tap to name your feeling.</p></div>';
   }
   if (s.n === 2) {
     html += '<h1 tabindex="-1">I feel…</h1><p>Tap a feeling to explore</p><div class="grid" id="wordGrid"></div><p class="wish-line">I wish I knew what I was feeling</p><div class="cta-gap"><button type="button" id="doorOff" class="help-btn">Help me!</button></div>';
@@ -1035,27 +1045,43 @@ function drawMap() {
   }
 
   function finishIntro() {
-    if (!intro.parentNode || intro.classList.contains("fade-out")) return;
+    if (!intro.parentNode || intro.classList.contains("held")) return;
     clearTimeout(watchdog);
     cancelAnimationFrame(raf);
     held = true;
     try { video.pause(); } catch (e) {}
-    intro.classList.add("fade-out");
+    // Hold the last frame. Do not fade her out or hide the overlay.
+    intro.classList.add("held");
     intro.setAttribute("aria-hidden", "true");
-    const start = performance.now();
-    const dur = 2800;
-    cancelAnimationFrame(fadeRaf);
-    function step(now) {
-      const t = Math.min(1, (now - start) / dur);
-      const eased = t * t * (3 - 2 * t);
-      fadeAmt = 1 - eased;
-      applyFade();
-      draw();
-      if (t < 1) fadeRaf = requestAnimationFrame(step);
-    }
-    fadeRaf = requestAnimationFrame(step);
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(function() { intro.style.display = "none"; }, dur + 60);
+    // Fade in the heading, watermark, and choices around her while she holds.
+    document.documentElement.setAttribute("data-bg", "mark");
+    const home = document.getElementById("homeFade");
+    if (home) requestAnimationFrame(function() { home.classList.add("in"); });
+    // After a short hold, play the second script if the clip is present.
+    setTimeout(playWelcomeScript, 1600);
+  }
+
+  function playWelcomeScript() {
+    const welcome = document.getElementById("katherineWelcome");
+    if (!welcome) return;
+    // Only swap if the welcome clip actually loaded.
+    const src = welcome.querySelector("source");
+    if (!src) return;
+    video.pause();
+    video.src = src.src || "images/katherine-welcome.mp4";
+    video.load();
+    const onReady = function() {
+      video.removeEventListener("canplay", onReady);
+      video.muted = false;
+      video.volume = 1;
+      const p = video.play();
+      if (p && p.catch) p.catch(function() {});
+    };
+    video.addEventListener("canplay", onReady);
+    video.addEventListener("error", function onErr() {
+      video.removeEventListener("error", onErr);
+      // No welcome clip yet — she simply holds. Choices stay tappable.
+    });
   }
 
   function offerTap() {
