@@ -656,28 +656,36 @@ function render() {
     html += '<div class="paywall"><strong>Paywall boundary.</strong> Free illumination journey ends here. What follows is the paid full course. This is a review divider, not a real charge.</div>';
   }
   if (s.n === 1) {
-    html += '<h1 tabindex="-1">Hey there, Human!</h1><p>What\'s going on with you? How are you feeling right now?</p><div class="entry-wheel-space"></div><div class="cta-gap"><button type="button" id="doorFeel" class="help-btn">I feel</button></div><p class="muted">Tap to name your feeling</p>';
+    html += '<h1 tabindex="-1">How are you feeling?</h1><p class="avatar-line">Whatever brought you here, whether it\'s feeling stuck, scattered, or just off, nothing\'s wrong with you. You\'re somewhere in your creative process, and there\'s a map for it. I\'m Katherine Robertson-Pilling, and I created the Wheel of Creativity. Tap what you\'re feeling, and I\'ll show you where you are and one step to take right now. It\'s free.</p><div class="entry-wheel-space"></div><div class="cta-gap"><button type="button" id="doorFeel" class="help-btn">I FEEL…</button></div><p class="muted">Tap to name your feeling.</p>';
   }
   if (s.n === 2) {
-    html += '<h1 tabindex="-1">I feel…</h1><p>Tap a feeling to explore</p><div class="grid" id="wordGrid"></div><p class="wish-line">I wish I knew what I was feeling</p><div class="cta-gap"><button type="button" id="doorOff" class="help-btn">Help me</button></div>';
+    html += '<h1 tabindex="-1">I feel…</h1><p>Tap a feeling to explore</p><div class="grid" id="wordGrid"></div><p class="wish-line">I wish I knew what I was feeling</p><div class="cta-gap"><button type="button" id="doorOff" class="help-btn">Help me!</button></div>';
   }
   if (s.n === 3) {
     state.design = 3;
     state.spinning = false;
-    html += '<h1 tabindex="-1">Catch a wheel</h1><p>Tap any wheel to try on a feeling.</p><div class="float-stage" id="drawGrid"></div>';
+    html += '<h1 tabindex="-1">Catch a Wheel</h1><p>Tap any wheel to try on a feeling</p><div class="float-stage" id="drawGrid"></div>';
   }
   if (s.n === 4) {
     const feels = (st.feels || []).map(f => "<li>" + f + "</li>").join("");
-    html += '<h1 class="locked-title" tabindex="-1">You\'ve chosen the ' + st.noun + ' card.</h1><div id="cardScroll"><div class="cardish rec-card" id="recCard" style="border-color:' + stationBorderColor(st.id) + '; background:' + stationFillColor(st.id) + ';"><div class="card-wheels"></div><p>' + st.noun + ' can leave you feeling:</p><ul>' + feels + '</ul><p>These are all symptoms of being out of alignment with your personal creative process. This is what happens to all of us when we\'re not in our creative flow.</p><p>And when you look at the map of your creative process, ' + st.noun + ' is just outside…</p></div><div class="cta-follow"><span class="tap-text" id="toWheel" role="button" tabindex="0">See where you are</span></div><p class="muted" style="margin:0.6em 0 0.2em">Not quite sure if this fits?</p><div class="cta-gap"><button type="button" id="chooseAnother" class="help-btn">Choose another card</button></div></div>';
+    html += '<h1 class="locked-title" tabindex="-1">You\'ve drawn the ' + st.noun + ' card.</h1><div id="cardScroll"><div class="cardish rec-card" id="recCard" style="border-color:' + stationBorderColor(st.id) + '; background:' + stationFillColor(st.id) + ';"><div class="card-wheels"></div><p>' + st.noun + ' can leave you feeling…</p><ul>' + feels + '</ul><p>These are all symptoms of being out of alignment with your personal creative process. This is what happens to all of us when we\'re not in our creative flow.</p><p>Where are you on the map of your creative process?</p></div><div class="cta-follow"><span class="tap-text" id="toWheel" role="button" tabindex="0">See where you are</span></div><p class="muted" style="margin:0.6em 0 0.2em">Not quite sure if this fits?</p><div class="cta-gap"><button type="button" id="chooseAnother" class="help-btn">Choose another card</button></div></div>';
   }
   if (s.n === 5) {
-    html += '<h1 tabindex="-1">Illumination</h1><p>' + st.phrase + '</p><p>Experience: ' + st.experience + '</p><p>Task: ' + st.task + '</p><p>Reward: ' + st.reward + '</p>';
+    if (st.id === 1) {
+      html += '<h1 tabindex="-1">Illumination</h1><p>Imagine yourself standing on a transportation platform. You\'re about to board the train to the place where your uncertainty is leading you – back to your own true creative process. Just across the border from here, inside the wheel, lies the Hunger station. The experience in Hunger is restlessness. A voice inside you cries, "Something\'s missing." The task here is to tell the truth… to tell yourself the truth about what you\'re hungry for and what you really want. It may take some time, but once you\'re able to do that, you will win the reward of this station, which is awareness, the antidote to your uncertainty. And that awareness will move you ahead to the next station in your process. So how do you do that?</p>';
+    } else {
+      html += '<h1 tabindex="-1">Illumination</h1><p>' + st.phrase + '</p><p>Experience: ' + st.experience + '</p><p>Task: ' + st.task + '</p><p>Reward: ' + st.reward + '</p><p class="muted">The full written path is complete for Station 1 (Hunger) only. Other stations remain scaffolding.</p>';
+    }
   }
   if (s.n === 6) {
-    html += '<h1 tabindex="-1">You are here</h1><p>' + st.noun + ' sits just outside <strong>' + st.name + '</strong>. The rest of the wheel is visible. Only this station is open.</p><div class="wheel" id="wheel"><div class="wheel-center">You are here<br>' + st.name + '</div></div><div class="cta-gap"><span class="tap-text" id="toIllum" role="button" tabindex="0">See illumination</span></div>';
+    html += '<h1 tabindex="-1">You are here</h1><p>In the Wheel of Creativity, ' + st.noun + ' is just outside the ' + st.name + ' station. The rest of the wheel is visible. Only this station is open.</p><div class="wheel" id="wheel"><div class="wheel-center">You are here<br>' + st.name + '</div></div><div class="cta-gap"><span class="tap-text" id="toIllum" role="button" tabindex="0">See illumination</span></div>';
   }
   if (s.n === 7) {
-    html += '<h1 tabindex="-1">Go deeper</h1><p>For <strong>' + st.name + '</strong>, the full course still holds:</p>';
+    if (st.id === 1) {
+      html += '<h1 tabindex="-1">Go deeper</h1><p>This entire experience is a natural part of your creative process. But what is the first step to achieving the task in this station so you can keep moving forward?</p>';
+    } else {
+      html += '<h1 tabindex="-1">Go deeper</h1><p>For <strong>' + st.name + '</strong>, the full course still holds:</p>';
+    }
     html += '<div class="ph">Held back: A teaching video and a worksheet for this station. They live in the full course, not in this free illumination.</div>';
     html += '<div class="row"><button class="primary" type="button" id="toEmail">Continue</button></div>';
   }

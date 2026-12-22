@@ -59,6 +59,16 @@ Time-log update commits are not work. They do not start or extend a session.
 - Counted: 2 min
 
 ## Running total
-15 hours 15 minutes.
+15 hours 25 minutes.
 
-Zoom call 60 min, version 1.5 10 min, 743 min through Version 3.21, plus 20 min on 2026-12-07 frame rework, plus 42 min on Katherine intro (3.31), plus 30 min on the isolated intro, banner, and opening fade (3.36–3.41), plus 4 min on the new intro clip (3.42), plus 4 min reviewing the 7 Dec felt-word grid, plus 2 min putting those bullets in (3.43).
+Zoom call 60 min, version 1.5 10 min, 743 min through Version 3.21, plus 20 min on 2026-12-07 frame rework, plus 42 min on Katherine intro (3.31), plus 30 min on the isolated intro, banner, and opening fade (3.36–3.41), plus 4 min on the new intro clip (3.42), plus 4 min reviewing the 7 Dec felt-word grid, plus 2 min putting those bullets in (3.43), plus 10 min on the 10Dec26d copy and Hunger path (3.44).
+
+### 2026-12-22 (9:55–10:05 AM MST)
+- Applied Katherine's 10Dec26d screen copy grid as current source
+- Home screen uses the Dec 7 avatar welcome script ("Whatever brought you here…")
+- Recognition card wording: "You've drawn the [noun] card" and map prompt from the grid
+- Full illumination and Go deeper path written for Station 1 (Hunger) only; other stations remain scaffolding
+- Map text: "[Noun] is just outside the [Station] station"
+- Fatigue card left unchanged (waiting on Katherine for a new word)
+- Version 3.44
+- Counted: 10 min
